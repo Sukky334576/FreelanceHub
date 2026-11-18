@@ -18,6 +18,7 @@ const PUBLIC_FILES = Object.freeze([
   'js/slip-parser.js',
   'js/theme.js',
   'js/access-control.js',
+  'js/wallet-manager.js',
 ]);
 
 function checkedSource(rootDir, relativePath) {
