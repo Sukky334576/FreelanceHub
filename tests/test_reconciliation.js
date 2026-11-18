@@ -65,6 +65,7 @@ function browser(rpc = () => ({data:{status:'OK', success:true, wallet_id:1, new
     saveWalletsToLocal:()=>cached++, loadAllData:async()=>refreshed++,
     renderDashboard(){}, renderTransactions(){}, getTodayDateStr:()=> '2026-10-24',
     localStorage:{setItem:(k,v)=>storage.set(k,v)},
+    getUserStorageKey:key=>key+'_'+(ctx.currentUser?ctx.currentUser.id:'anon'),
     db:{rpc:async(name,args)=>{calls.push({name,args});return rpc(args);}},
     console:{warn(){},error(){}}
   });
@@ -163,6 +164,7 @@ function assertUnconfirmed(t) {
       assert.equal(t.calls[0].args.p_actual_balance,0); assert.equal(t.calls[0].args.p_expected_balance,1000);
       assert.equal(t.calls[0].args.p_date,'2026-10-24'); assert.equal(t.ctx.appData.wallets[0].balance,0);
       assert.equal(t.cached,1); assert.equal(t.closed,1); assert.equal(t.toasts.length,1);
+      assert.deepEqual([...t.storage.keys()],['natthawit_last_recon_date_'+userA]);
     }
   });
   await test('double submit sends one RPC and session changes discard its result',async()=>{

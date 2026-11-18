@@ -275,7 +275,10 @@ input::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
   .kpi-card { padding: 14px; }
   .kpi-card-header { gap: 6px; }
   .kpi-title { font-size: 12px; }
-  .kpi-num { font-size: 23px; }
+  .kpi-num { font-size: min(23px, 6.1vw); white-space: nowrap; overflow-wrap: normal; }
+  .kpi-num.kpi-num-md { font-size: min(19px, 5.1vw); }
+  .kpi-num.kpi-num-sm { font-size: min(16px, 4.3vw); }
+  .kpi-num.kpi-num-xs { font-size: min(14px, 3.7vw); }
   .kpi-drilldown-hint { display: none; }
   .quick-actions-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .action-pill { font-size: 13px; }

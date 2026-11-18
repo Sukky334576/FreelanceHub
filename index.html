@@ -1959,6 +1959,14 @@
       border-radius: var(--radius-xs);
     }
 
+    /* Read-only fields must not look editable. */
+    .form-input[readonly] {
+      background: var(--color-surface-muted);
+      border-style: dashed;
+      cursor: default;
+      box-shadow: none;
+    }
+
     .wallet-quick-btn:hover {
       background: var(--color-primary-light);
     }
@@ -4314,7 +4322,7 @@
             </label>
             <input id="walletActualBalanceInput" type="number" step="0.01" class="form-input" placeholder="0.00" required style="font-size: 1.25rem; font-weight: 800; color: var(--color-primary);">
             <div id="walletActualHint" style="font-size: 0.74rem; color: var(--color-text-secondary); margin-top: 4px;"></div>
-            <button type="button" id="walletReconLink" class="wallet-quick-btn" style="display:none; margin-top: 8px;" onclick="openReconFromWalletModal()">
+            <button type="button" id="walletReconLink" class="wallet-quick-btn" style="display:none; margin-top: 10px; align-items: center; gap: 6px; padding: 7px 12px; font-size: 0.8rem; border: 1px solid var(--color-primary); border-radius: var(--radius-md);" onclick="openReconFromWalletModal()">
               <i class="fa-solid fa-calculator"></i> กระทบยอด / ปรับยอด
             </button>
           </div>
@@ -5552,6 +5560,24 @@
       return map[catName] || { icon: 'fa-solid fa-receipt', bg: 'var(--accent-expense-bg)', color: 'var(--accent-expense)' };
     }
 
+    // "2026-11-22" -> "22 พ.ย. 2569"; returns '' for anything unparseable.
+    function formatThaiShortDate(dStr) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dStr || ''));
+      if (!m || !thaiMonthsShort[parseInt(m[2], 10) - 1]) return '';
+      return parseInt(m[3], 10) + ' ' + thaiMonthsShort[parseInt(m[2], 10) - 1] + ' ' + (parseInt(m[1], 10) + 543);
+    }
+
+    // Shrink long amounts on narrow screens instead of wrapping mid-number.
+    function fitKpiNumbers() {
+      var nodes = document.querySelectorAll('.kpi-num');
+      for (var i = 0; i < nodes.length; i++) {
+        var len = (nodes[i].textContent || '').trim().length;
+        nodes[i].classList.toggle('kpi-num-md', len >= 10 && len <= 11);
+        nodes[i].classList.toggle('kpi-num-sm', len >= 12 && len <= 13);
+        nodes[i].classList.toggle('kpi-num-xs', len >= 14);
+      }
+    }
+
     function formatThaiDateGroup(dStr) {
       var parts = dStr.split('-');
       if (parts.length < 3) return dStr;
@@ -6721,9 +6747,8 @@
       }
 
       if (lastReconEl) {
-        var lastReconDateStr = localStorage.getItem('natthawit_last_recon_date') || todayStr;
-        var rParts = lastReconDateStr.split('-');
-        lastReconEl.textContent = 'ตรวจสอบล่าสุด: ' + parseInt(rParts[2], 10) + ' ' + (thaiMonthsShort[parseInt(rParts[1], 10) - 1] || '') + ' ' + (parseInt(rParts[0], 10) + 543);
+        var lastReconText = formatThaiShortDate(localStorage.getItem(getUserStorageKey('natthawit_last_recon_date')));
+        lastReconEl.textContent = lastReconText ? 'ตรวจสอบล่าสุด: ' + lastReconText : 'ยังไม่เคยตรวจสอบยอดบนอุปกรณ์นี้';
       }
 
       // 3. 6 KPI Cards
@@ -6880,13 +6905,15 @@
             return '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--color-surface-muted); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:10px 14px; cursor:pointer;" data-cal-date="' + j.date + '" onclick="selectCalDay(this.dataset.calDate)">' +
               '<div style="min-width:0; padding-right:8px;">' +
                 '<strong style="font-size:0.88rem; color:var(--color-text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;">' + escapeHtml(j.title) + '</strong>' +
-                '<div style="font-size:0.72rem; color:var(--color-text-muted);">' + j.date + ' • ' + times.start + ' - ' + times.end + (j.location ? ' • ' + escapeHtml(j.location) : '') + '</div>' +
+                '<div style="font-size:0.72rem; color:var(--color-text-muted);">' + (formatThaiShortDate(j.date) || escapeHtml(j.date)) + ' • ' + times.start + ' - ' + times.end + (j.location ? ' • ' + escapeHtml(j.location) : '') + '</div>' +
               '</div>' +
               '<span class="job-type-pill" style="background:' + cfg.bg + '; color:' + cfg.color + '; font-size:0.68rem; flex-shrink:0;">' + cfg.icon + ' ' + (cfg.label || j.job_type) + '</span>' +
             '</div>';
           }).join('');
         }
       }
+
+      fitKpiNumbers();
 
       // 6. Render 6-Month Income & Expense Interactive Line Chart
       render6MonthChart();
@@ -7121,7 +7148,7 @@
         }
 
         if (reconCalc.status === 'NO_OP') {
-          localStorage.setItem('natthawit_last_recon_date', date);
+          localStorage.setItem(getUserStorageKey('natthawit_last_recon_date'), date);
           showToast('ยอดเงินตรงกัน บันทึกการตรวจสอบเรียบร้อย 🎉');
           closeAllDrawers();
           renderDashboard();
@@ -7182,7 +7209,7 @@
         await loadAllData();
         if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
 
-        localStorage.setItem('natthawit_last_recon_date', date);
+        localStorage.setItem(getUserStorageKey('natthawit_last_recon_date'), date);
         if (resData && resData.status === 'NO_OP') {
           showToast('ยอดเงินตรงกัน บันทึกการตรวจสอบเรียบร้อย 🎉');
         } else {
