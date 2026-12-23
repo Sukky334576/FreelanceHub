@@ -71,7 +71,7 @@ function setWalletModalMode(wallet) {
   if (hint) {
     hint.textContent = isEdit
       ? 'แก้ยอดจากหน้านี้ไม่ได้ ถ้ายอดไม่ตรงกับบัญชีจริง ให้ใช้ "กระทบยอด" ระบบจะบันทึกรายการปรับยอดให้'
-      : '💡 กรอกยอดคงเหลือตามสมุดบัญชี/แอปธนาคารจริง ระบบจะใช้เป็นยอดตั้งต้นของกระเป๋านี้ และไม่นับเป็นรายรับ';
+      : 'กรอกยอดคงเหลือตามสมุดบัญชี/แอปธนาคารจริง ระบบจะใช้เป็นยอดตั้งต้นของกระเป๋านี้ และไม่นับเป็นรายรับ';
   }
   show('walletReconLink', isEdit, 'inline-flex');
   show('walletOpeningGroup', isEdit);
@@ -184,7 +184,7 @@ async function handleSaveWallet(e) {
     }
     applyWalletRow(res.data.wallet);
     closeAllDrawers();
-    showToast('บันทึกกระเป๋าเงินเรียบร้อยแล้ว 💼');
+    showToast('บันทึกกระเป๋าเงินเรียบร้อยแล้ว');
     refreshWalletViews();
   } catch (err) {
     if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
@@ -228,7 +228,7 @@ async function setWalletArchived(id, archived, skipConfirm) {
     }
     applyWalletRow(res.data.wallet);
     closeAllDrawers();
-    showToast(archived ? 'ซ่อนกระเป๋าเงินเรียบร้อยแล้ว 📦' : 'นำกระเป๋าเงินกลับมาใช้แล้ว 💼');
+    showToast(archived ? 'ซ่อนกระเป๋าเงินเรียบร้อยแล้ว' : 'นำกระเป๋าเงินกลับมาใช้แล้ว');
     refreshWalletViews();
     return true;
   } catch (err) {
@@ -269,7 +269,7 @@ async function deleteWallet(id) {
       }
       removeWalletFromState(id);
       closeAllDrawers();
-      showToast('ลบกระเป๋าเงินเรียบร้อยแล้ว 🗑️');
+      showToast('ลบกระเป๋าเงินเรียบร้อยแล้ว');
       refreshWalletViews();
     }
   } catch (err) {

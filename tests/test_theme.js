@@ -37,7 +37,7 @@ test('toggle persists choice across reloads and updates accessible action labels
   const t=setup();t.ready();t.toggle.click();
   assert.equal(t.storage.get('freelancehub_theme'),'dark');assert.match(t.toggle.attrs['aria-label'],/สว่าง/);
   const reloaded=setup({saved:t.storage.get('freelancehub_theme')});assert.equal(reloaded.root.dataset.theme,'dark');
-  t.toggle.click();assert.equal(t.root.dataset.theme,'light');assert.equal(t.attrs.content,'#164F57');
+  t.toggle.click();assert.equal(t.root.dataset.theme,'light');assert.equal(t.attrs.content,'#F5F5F7');
 });
 test('storage changes sync theme across tabs without reacting to unrelated financial cache keys',()=>{
   const t=setup();t.ready();t.listeners.storage({key:'freelancehub_theme',newValue:'dark'});

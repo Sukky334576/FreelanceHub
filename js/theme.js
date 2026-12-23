@@ -16,7 +16,7 @@
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#121212' : '#164F57');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#121212' : '#F5F5F7');
     document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
       var label = theme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด';
       button.setAttribute('aria-label', label);

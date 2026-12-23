@@ -9,6 +9,8 @@ const PUBLIC_FILES = Object.freeze([
   'guide.html',
   'manifest.json',
   'css/app-ui.css',
+  'css/icons.css',
+  'css/design-system.css',
   'favicon.png',
   'apple-touch-icon.png',
   'icon-192.png',

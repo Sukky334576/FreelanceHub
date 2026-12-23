@@ -638,7 +638,7 @@ await test('FR03', 'Sign-out cleans state and calls valid view renderers without
   assert.strictEqual(sandbox.lastAlert, undefined, 'Sign out must NOT trigger error alert');
   const toastEl = sandbox.elements['toast'];
   const toastText = (toastEl && toastEl.textContent) ? toastEl.textContent : sandbox.lastToast;
-  assert.strictEqual(toastText, 'ออกจากระบบเรียบร้อยแล้ว 👋', 'Sign out must show success toast');
+  assert.strictEqual(toastText, 'ออกจากระบบเรียบร้อยแล้ว', 'Sign out must show success toast');
   const currentAppData = exported.getAppData();
   assert.strictEqual(currentAppData.wallets.length, 0, 'Wallets must be cleared on sign out');
   assert.strictEqual(currentAppData.bills.length, 0, 'Bills must be cleared on sign out');

@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FreelanceHub">
-  <meta name="theme-color" content="#164F57">
+  <meta name="theme-color" content="#F5F5F7">
   <meta name="color-scheme" content="light dark">
   <script src="js/theme.js"></script>
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,11 +16,11 @@
   <link rel="manifest" href="manifest.json?v=wallet-20261024">
   <title>FreelanceHub - ระบบบริหารการเงิน &amp; คิวงานฟรีแลนซ์</title>
   
-  <!-- FontAwesome & Google Fonts: IBM Plex Sans Thai + Noto Sans Thai + Plus Jakarta Sans -->
+  <!-- Font Awesome class names (re-skinned as outline icons by css/icons.css) & Google Fonts: Inter + Noto Sans Thai -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Libraries: Supabase & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2572,6 +2572,9 @@
 
 </style>
   <link rel="stylesheet" href="css/app-ui.css">
+  <!-- Design system: outline icon layer + tokens, materials and components -->
+  <link rel="stylesheet" href="css/icons.css">
+  <link rel="stylesheet" href="css/design-system.css">
 </head>
 <body>
 
@@ -2585,7 +2588,7 @@
         <div class="login-gate-logo">
           <i class="fa-solid fa-briefcase"></i>
         </div>
-        <h1 class="login-gate-title">FREELANCEHUB</h1>
+        <h1 class="login-gate-title">FreelanceHub</h1>
         <p class="login-gate-sub">ระบบบริหารการเงิน &amp; คิวงานฟรีแลนซ์</p>
       </div>
 
@@ -2659,7 +2662,7 @@
       <div class="sidebar-brand">
         <div class="sidebar-avatar">F</div>
         <div class="sidebar-brand-text">
-          <h2>FREELANCEHUB</h2>
+          <h2>FreelanceHub</h2>
           <p><i class="fa-solid fa-circle" style="font-size: 0.5rem;"></i> การเงิน &amp; คิวงาน</p>
         </div>
       </div>
@@ -2686,7 +2689,7 @@
       
       <!-- Mobile Top Header -->
       <header class="mobile-header">
-        <div class="mobile-brand">FREELANCEHUB</div>
+        <div class="mobile-brand"><span>FreelanceHub</span><span class="mobile-brand-sub" id="mobileHeaderMonth"></span></div>
         <div class="mobile-status">
           <button type="button" class="theme-toggle" data-theme-toggle aria-label="เปลี่ยนเป็นโหมดมืด" title="เปลี่ยนเป็นโหมดมืด"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
           <span id="syncStatusBadge" class="status-badge">
@@ -2780,7 +2783,7 @@
 
           <!-- Transaction List (Grouped by Date) -->
           <div id="transactionsList">
-            <div style="text-align: center; color: var(--text-muted); padding: 40px;">กำลังโหลดรายการเงิน...</div>
+            <div class="fh-skeleton-list" role="status"><span class="fh-visually-hidden">กำลังโหลดรายการเงิน...</span><div class="fh-skeleton"></div><div class="fh-skeleton"></div><div class="fh-skeleton"></div></div>
           </div>
 
         </div>
@@ -2927,6 +2930,16 @@
               </button>
             </div>
             <div id="dashBalanceHero" class="balance-hero-amount tabular-nums">฿0.00</div>
+            <div class="hero-metrics">
+              <div class="hero-metric income">
+                <span class="hero-metric-label">รายรับช่วงนี้</span>
+                <span id="dashHeroIncome" class="hero-metric-val tabular-nums">+฿0.00</span>
+              </div>
+              <div class="hero-metric expense">
+                <span class="hero-metric-label">รายจ่ายช่วงนี้</span>
+                <span id="dashHeroExpense" class="hero-metric-val tabular-nums">−฿0.00</span>
+              </div>
+            </div>
             <div class="balance-hero-footer">
               <div>
                 <span id="dashBalanceChange" class="balance-meta-text" style="font-weight: 700; color: var(--color-success); display: inline-flex; align-items: center; gap: 4px;">
@@ -3143,7 +3156,7 @@
                 <span class="agenda-link" onclick="switchTab('bills')">ดูทั้งหมด <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i></span>
               </div>
               <div id="dashBillsList" class="agenda-list">
-                <div style="text-align:center; padding:16px; color:var(--color-text-muted); font-size:0.84rem;">กำลังโหลดข้อมูลบิล...</div>
+                <div class="fh-skeleton-list" role="status"><span class="fh-visually-hidden">กำลังโหลดข้อมูลบิล...</span><div class="fh-skeleton sm"></div><div class="fh-skeleton sm"></div></div>
               </div>
             </div>
 
@@ -3157,7 +3170,7 @@
                 <span class="agenda-link" onclick="switchTab('calendar')">ดูตารางงาน <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i></span>
               </div>
               <div id="dashJobsList" class="agenda-list">
-                <div style="text-align:center; padding:16px; color:var(--color-text-muted); font-size:0.84rem;">กำลังโหลดคิวงาน...</div>
+                <div class="fh-skeleton-list" role="status"><span class="fh-visually-hidden">กำลังโหลดคิวงาน...</span><div class="fh-skeleton sm"></div><div class="fh-skeleton sm"></div></div>
               </div>
             </div>
           </div>
@@ -3241,7 +3254,7 @@
             <div>
               <h2 class="page-title" style="margin-bottom: 2px;">เช็กลิสต์รายจ่ายประจำ</h2>
               <div style="font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span class="status-badge" id="checklistMonthBadge" style="background: rgba(22, 142, 161, 0.12); color: var(--color-primary-dark); border-color: rgba(22, 142, 161, 0.25); font-weight: 700;">ประจำเดือน ...</span>
+                <span class="status-badge" id="checklistMonthBadge" style="background: var(--surface-inset); color: var(--color-primary-dark); border-color: var(--color-border); font-weight: 700;">ประจำเดือน ...</span>
                 <span>• ใช้เตือนความจำ ไม่บันทึกรายจ่าย</span>
               </div>
             </div>
@@ -3311,7 +3324,7 @@
           </div>
           
           <div class="card-surface" style="padding: 20px;">
-            <div style="font-size: 1.2rem; margin-bottom: 8px;">📊 ดาวน์โหลดข้อมูล Excel</div>
+            <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> ดาวน์โหลดข้อมูล Excel</div>
             <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
               ดาวน์โหลดรายการเงิน งาน กระเป๋า หนี้สิน และข้อมูลอื่นในบัญชี เป็นไฟล์ Excel สำหรับเก็บสำเนาหรือเปิดใน Google Sheets
             </p>
@@ -3323,7 +3336,7 @@
           </div>
 
           <div class="card-surface" style="padding: 20px;">
-            <div style="font-size: 1.2rem; margin-bottom: 8px;">📄 ใบเสนอราคาและใบแจ้งหนี้</div>
+            <div style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> ใบเสนอราคาและใบแจ้งหนี้</div>
             <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
               สร้างเอกสารสรุปยอดค่าบริการสำหรับส่งให้ลูกค้าผ่าน LINE หรือบันทึกเป็น PDF
             </p>
@@ -3378,13 +3391,13 @@
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button id="settingsBtnSignIn" class="btn-primary" onclick="openAuthModal('signin')" style="padding: 8px 18px; font-size: 0.85rem; cursor: pointer;">
-                🔑 เข้าสู่ระบบ / สมัครสมาชิก
+                <i class="fa-solid fa-key" aria-hidden="true"></i> เข้าสู่ระบบ / สมัครสมาชิก
               </button>
               <button id="settingsBtnChangePwd" class="btn-secondary" onclick="openChangePasswordModal()" style="display: none; padding: 8px 18px; font-size: 0.85rem; cursor: pointer; border: 1px solid var(--border-color); background: var(--bg-surface-elevated); border-radius: var(--radius-md); font-weight: 700;">
-                🔑 เปลี่ยนรหัสผ่าน
+                <i class="fa-solid fa-key" aria-hidden="true"></i> เปลี่ยนรหัสผ่าน
               </button>
               <button id="settingsBtnSignOut" class="btn-danger-outline" onclick="handleSignOut()" style="display: none; padding: 8px 18px; font-size: 0.85rem; cursor: pointer;">
-                🚪 ออกจากระบบ
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> ออกจากระบบ
               </button>
             </div>
             <details id="accountEmailSettings" class="account-email-settings">
@@ -3405,7 +3418,7 @@
               จัดหมวดหมู่ให้เหมาะกับการใช้งาน ประวัติรายการเงินเดิมยังคงอยู่เมื่อลบหมวดหมู่
             </p>
             <button class="btn-secondary" onclick="openCategoryManager()" style="padding: 8px 16px; background: var(--bg-surface-elevated); border: 1px solid var(--border-color); color: var(--accent-primary); border-radius: var(--radius-md); font-weight: 700; cursor: pointer;">
-              ⚙️ เปิดหน้าต่างจัดการหมวดหมู่
+              <i class="fa-solid fa-gear" aria-hidden="true"></i> เปิดหน้าต่างจัดการหมวดหมู่
             </button>
           </div>
 
@@ -3430,24 +3443,26 @@
          MOBILE BOTTOM NAVIGATION (4 TABS)
          ======================================================= -->
     <nav class="mobile-bottom-nav" aria-label="เมนูหลัก">
+      <span class="nav-indicator" aria-hidden="true"></span>
       <button class="nav-tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
-        <i class="fa-solid fa-chart-pie"></i>
-        <span>ภาพรวม</span>
-      </button>
-      <button class="nav-tab-btn" data-tab="transactions" onclick="switchTab('transactions')">
-        <i class="fa-solid fa-wallet"></i>
-        <span>บันทึกเงิน</span>
+        <i class="fa-solid fa-house" aria-hidden="true"></i>
+        <span>หน้าหลัก</span>
       </button>
       <button class="nav-tab-btn" data-tab="calendar" onclick="switchTab('calendar')">
-        <i class="fa-solid fa-calendar-days"></i>
-        <span>ตารางงาน</span>
+        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+        <span>งาน</span>
       </button>
-      <button class="nav-tab-btn" data-tab="projects" onclick="switchTab('projects')">
-        <i class="fa-solid fa-folder-open"></i>
-        <span>โปรเจกต์</span>
+      <div class="nav-add-slot">
+        <button type="button" class="nav-add-btn" onclick="openContextAction()" aria-label="เพิ่มรายการ" title="เพิ่มรายการ">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        </button>
+      </div>
+      <button class="nav-tab-btn" data-tab="transactions" onclick="switchTab('transactions')">
+        <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+        <span>บันทึกเงิน</span>
       </button>
       <button class="nav-tab-btn" data-tab="more" onclick="openMoreDrawer()">
-        <i class="fa-solid fa-grip"></i>
+        <i class="fa-solid fa-grip" aria-hidden="true"></i>
         <span>เพิ่มเติม</span>
       </button>
     </nav>
@@ -3528,7 +3543,7 @@
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <label class="form-label">หมวดหมู่</label>
               <button type="button" onclick="openCategoryManager()" style="background: none; border: none; color: var(--accent-primary); font-size: 0.72rem; font-weight: 700; cursor: pointer;">
-                ⚙️ จัดการ/ลบ
+                <i class="fa-solid fa-gear" aria-hidden="true"></i> จัดการ/ลบ
               </button>
             </div>
             <select id="txCategory" class="form-select" required onchange="handleTxCategoryChange(this.value)">
@@ -3558,7 +3573,7 @@
           <button type="submit" id="btnTxSubmit" class="btn-submit-main">
             ยืนยันบันทึก
           </button>
-          <button type="button" class="btn-danger-outline" id="btnDeleteTx" style="display:none; width: 100%; margin-top: 10px; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-danger-border); background: var(--color-danger-soft); color: #ef4444; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: none; align-items: center; justify-content: center; gap: 8px;" onclick="onDeleteCurrentTx()">
+          <button type="button" class="btn-danger-outline" id="btnDeleteTx" style="display:none; width: 100%; margin-top: 10px; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-danger-border); background: var(--color-danger-soft); color: var(--color-danger); font-weight: 700; font-size: 0.9rem; cursor: pointer; display: none; align-items: center; justify-content: center; gap: 8px;" onclick="onDeleteCurrentTx()">
             <i class="fa-solid fa-trash-can"></i> ลบรายการนี้
           </button>
         </form>
@@ -3591,13 +3606,13 @@
           <div class="form-group">
             <label class="form-label" for="jobType">ประเภทคิวงาน</label>
             <select id="jobType" class="form-select" required>
-              <option value="วันถ่ายงาน">🎬 ถ่ายงาน</option>
-              <option value="วันตัดงาน">💻 ตัดต่อ</option>
-              <option value="ส่งงาน">📦 ส่งงาน</option>
-              <option value="ประชุม">📝 ประชุม</option>
-              <option value="วันเดินทาง">🚗 เดินทาง</option>
-              <option value="วันพัก">🏖️ วันพัก</option>
-              <option value="งานทั่วไป">📌 งานทั่วไป</option>
+              <option value="วันถ่ายงาน">ถ่ายงาน</option>
+              <option value="วันตัดงาน">ตัดต่อ</option>
+              <option value="ส่งงาน">ส่งงาน</option>
+              <option value="ประชุม">ประชุม</option>
+              <option value="วันเดินทาง">เดินทาง</option>
+              <option value="วันพัก">วันพัก</option>
+              <option value="งานทั่วไป">งานทั่วไป</option>
             </select>
           </div>
 
@@ -3661,7 +3676,7 @@
           </button>
 
           <div id="jobDeleteBtnWrap" style="display: none; margin-top: 10px;">
-            <button type="button" class="btn-delete-job" onclick="onDeleteCurrentJob()" style="width: 100%; height: 46px; border-radius: var(--radius-md); background: rgba(235, 36, 55, 0.08); border: 1.5px solid rgba(235, 36, 55, 0.25); color: var(--color-danger); font-size: 0.9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition);">
+            <button type="button" class="btn-delete-job" onclick="onDeleteCurrentJob()" style="width: 100%; height: 46px; border-radius: var(--radius-md); background: var(--color-danger-soft); border: 1.5px solid var(--color-danger-border); color: var(--color-danger); font-size: 0.9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition);">
               <i class="fa-solid fa-trash-can"></i> ลบคิวงานนี้
             </button>
           </div>
@@ -3685,7 +3700,7 @@
       </div>
       <div class="sheet-body">
         <div class="more-grid">
-          <div class="more-tile" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('todos');">
+          <div class="more-tile" data-tab="todos" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('todos');">
             <div class="more-tile-icon" style="background: var(--accent-income-bg); color: var(--accent-income);">
               <i class="fa-solid fa-list-check"></i>
             </div>
@@ -3693,7 +3708,7 @@
             <div class="more-tile-sub">รายการที่ต้องทำประจำวัน</div>
           </div>
 
-          <div class="more-tile" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('projects');">
+          <div class="more-tile" data-tab="projects" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('projects');">
             <div class="more-tile-icon" style="background: var(--accent-primary-bg); color: var(--accent-primary);">
               <i class="fa-solid fa-folder-open"></i>
             </div>
@@ -3701,7 +3716,7 @@
             <div class="more-tile-sub">คิวงานและการเงิน</div>
           </div>
 
-          <div class="more-tile" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('bills');">
+          <div class="more-tile" data-tab="bills" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('bills');">
             <div class="more-tile-icon" style="background: var(--accent-expense-bg); color: var(--accent-expense);">
               <i class="fa-solid fa-credit-card"></i>
             </div>
@@ -3709,7 +3724,7 @@
             <div class="more-tile-sub">เตือนความจำ ไม่ลงบัญชี</div>
           </div>
 
-          <div class="more-tile" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('equipment');">
+          <div class="more-tile" data-tab="equipment" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('equipment');">
             <div class="more-tile-icon" style="background: var(--accent-cyan-bg); color: var(--accent-cyan);">
               <i class="fa-solid fa-video"></i>
             </div>
@@ -3717,7 +3732,7 @@
             <div class="more-tile-sub">กล้อง เลนส์ ไฟ</div>
           </div>
 
-          <div class="more-tile" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('export');">
+          <div class="more-tile" data-tab="export" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('export');">
             <div class="more-tile-icon" style="background: rgba(16, 185, 129, 0.14); color: #10b981;">
               <i class="fa-solid fa-file-excel"></i>
             </div>
@@ -3725,7 +3740,7 @@
             <div class="more-tile-sub">Excel และเอกสาร PDF</div>
           </div>
 
-          <div class="more-tile" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('settings');">
+          <div class="more-tile" data-tab="settings" role="button" tabindex="0" onclick="closeAllDrawers(); switchTab('settings');">
             <div class="more-tile-icon" style="background: rgba(168, 85, 247, 0.14); color: #a855f7;">
               <i class="fa-solid fa-gear"></i>
             </div>
@@ -3987,7 +4002,7 @@
     <div class="drawer-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <div class="sheet-title"><span>🏷️ จัดการและลบหมวดหมู่</span></div>
+        <div class="sheet-title"><i class="fa-solid fa-tags" aria-hidden="true"></i> <span>จัดการและลบหมวดหมู่</span></div>
         <button class="sheet-close-btn" aria-label="ปิดหน้าต่าง" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="sheet-body">
@@ -4013,7 +4028,7 @@
     <div class="drawer-sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <div class="sheet-title"><span>📄 ออกเอกสาร PDF</span></div>
+        <div class="sheet-title"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> <span>ออกเอกสาร PDF</span></div>
         <button class="sheet-close-btn" aria-label="ปิดหน้าต่าง" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="sheet-body">
@@ -4077,7 +4092,7 @@
           </div>
 
           <!-- Difference Preview Box -->
-          <div id="reconDiffBox" style="background: var(--color-primary-soft); border: 1.5px solid rgba(22, 142, 161, 0.3); border-radius: var(--radius-md); padding: 14px; text-align: center;">
+          <div id="reconDiffBox" style="background: var(--color-primary-soft); border: 1.5px solid var(--color-border); border-radius: var(--radius-md); padding: 14px; text-align: center;">
             <div style="font-size: 0.76rem; font-weight: 700; color: var(--color-primary-dark); margin-bottom: 2px;">ส่วนต่าง (ยอดจริง − ระบบ):</div>
             <div id="reconDiffDisplay" class="tabular-nums" style="font-size: 1.25rem; font-weight: 800; color: var(--color-primary);">฿0.00</div>
             <div id="reconDiffDesc" style="font-size: 0.72rem; color: var(--color-text-secondary); margin-top: 2px;">ยอดตรงกันพอดี</div>
@@ -4134,10 +4149,10 @@
         <!-- Filter By Job Type -->
         <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px;" id="incomeJobTypeFilters">
           <button type="button" class="segmented-btn active" onclick="filterIncomeBreakdown('all')">ทั้งหมด</button>
-          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('วันถ่ายงาน')">🎬 วันถ่ายงาน</button>
-          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('วันตัดต่อ')">💻 วันตัดต่อ</button>
-          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('สอน')">🎓 สอน</button>
-          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('อื่นๆ')">📦 อื่นๆ</button>
+          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('วันถ่ายงาน')">วันถ่ายงาน</button>
+          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('วันตัดต่อ')">วันตัดต่อ</button>
+          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('สอน')">สอน</button>
+          <button type="button" class="segmented-btn" onclick="filterIncomeBreakdown('อื่นๆ')">อื่นๆ</button>
         </div>
 
         <!-- Search Bar -->
@@ -4242,7 +4257,7 @@
         </div>
 
         <!-- Accounting Disclaimer -->
-        <div style="background: var(--color-primary-soft); border: 1px solid rgba(22, 142, 161, 0.2); border-radius: var(--radius-md); padding: 12px 14px; font-size: 0.74rem; color: var(--color-primary-dark); line-height: 1.5; margin-top: 6px;">
+        <div style="background: var(--color-primary-soft); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px 14px; font-size: 0.74rem; color: var(--color-primary-dark); line-height: 1.5; margin-top: 6px;">
           <i class="fa-solid fa-circle-info"></i> <strong>คำชี้แจงทางการเงิน:</strong> ส่วนต่างของรายรับและรายจ่ายตามนิยามนี้ คำนวณจากกระแสเงินสดรับและจ่ายจริงที่บันทึกไว้ในช่วงเวลานี้ ไม่ใช่ยอดเงินคงเหลือในกระเป๋าหรือกำไรทางบัญชีโดยอัตโนมัติ (ไม่รวมเงินโอนระหว่างกระเป๋าและการตัดเงินต้นหนี้)
         </div>
 
@@ -4267,7 +4282,7 @@
         <button type="button" class="sheet-close-btn" aria-label="ปิดหน้าต่าง" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="sheet-body">
-        <div class="breakdown-summary-banner" style="background: var(--color-warning-soft); border-color: rgba(217, 119, 6, 0.2);">
+        <div class="breakdown-summary-banner" style="background: var(--color-warning-soft); border-color: var(--color-warning-border);">
           <div>
             <div style="font-size: 0.72rem; color: var(--color-warning); font-weight: 600;">ยอดเงินค้างรับรวมทั้งหมด</div>
             <div id="receivablesTotalAmount" class="tabular-nums" style="font-size: 1.35rem; font-weight: 800; color: var(--color-warning);">฿0.00</div>
@@ -4316,7 +4331,7 @@
             </select>
           </div>
 
-          <div class="form-group" style="background: rgba(22, 142, 161, 0.08); border: 1.5px solid var(--color-primary); border-radius: var(--radius-md); padding: 12px 14px;">
+          <div class="form-group" style="background: var(--surface-inset); border: 1.5px solid var(--color-primary); border-radius: var(--radius-md); padding: 12px 14px;">
             <label class="form-label" for="walletActualBalanceInput" style="color: var(--color-primary-dark); font-weight: 700; margin-bottom: 4px;">
               <i class="fa-solid fa-coins"></i> <span id="walletActualLabelText">ยอดเงินในบัญชีจริงตอนนี้ (บาท) *</span>
             </label>
@@ -4352,7 +4367,7 @@
           <button type="button" id="btnArchiveWallet" class="wallet-quick-btn" style="display:none; width: 100%; margin-top: 10px; padding: 12px; font-weight: 700; font-size: 0.9rem; align-items: center; justify-content: center; gap: 8px;" onclick="onArchiveCurrentWallet()">
             <i class="fa-solid fa-box-archive"></i> ซ่อนกระเป๋าเงิน/บัญชีนี้
           </button>
-          <button type="button" id="btnDeleteWallet" class="btn-danger-outline" style="display:none; width: 100%; margin-top: 10px; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-danger-border); background: var(--color-danger-soft); color: #ef4444; font-weight: 700; font-size: 0.9rem; cursor: pointer; align-items: center; justify-content: center; gap: 8px;" onclick="onDeleteCurrentWallet()">
+          <button type="button" id="btnDeleteWallet" class="btn-danger-outline" style="display:none; width: 100%; margin-top: 10px; padding: 12px; border-radius: var(--radius-md); border: 1.5px solid var(--color-danger-border); background: var(--color-danger-soft); color: var(--color-danger); font-weight: 700; font-size: 0.9rem; cursor: pointer; align-items: center; justify-content: center; gap: 8px;" onclick="onDeleteCurrentWallet()">
             <i class="fa-solid fa-trash-can"></i> ลบกระเป๋าเงิน/บัญชีนี้
           </button>
         </form>
@@ -4423,7 +4438,7 @@
             <input id="transferNoteInput" type="text" class="form-input" placeholder="เช่น ย้ายเงินเข้าบัญชีกองถ่าย, เติมเงินสด">
           </div>
 
-          <div style="background: var(--color-primary-soft); border: 1px solid rgba(22, 142, 161, 0.2); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.74rem; color: var(--color-primary-dark); line-height: 1.4; margin-bottom: 12px;">
+          <div style="background: var(--color-primary-soft); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.74rem; color: var(--color-primary-dark); line-height: 1.4; margin-bottom: 12px;">
             <i class="fa-solid fa-shield-check"></i> <strong>หลักความปลอดภัยทางบัญชี:</strong> ยอดเงินที่โอนจะไม่ถูกนับเป็นรายรับหรือรายจ่ายของสตูดิโอ เงินจะถูกปรับปรุงระหว่างสองกระเป๋าอย่างสมดุล (Atomic Transfer)
           </div>
 
@@ -4537,7 +4552,7 @@
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <div class="sheet-title">
-          <i class="fa-solid fa-money-check-dollar" style="color: #0B9D83;"></i>
+          <i class="fa-solid fa-money-check-dollar" style="color: var(--color-success);"></i>
           <span>บันทึกชำระค่างวด</span>
         </div>
         <button type="button" class="sheet-close-btn" aria-label="ปิดหน้าต่าง" onclick="closeAllDrawers()"><i class="fa-solid fa-xmark"></i></button>
@@ -4585,7 +4600,7 @@
             <input id="payDebtNoteInput" type="text" class="form-input" placeholder="เช่น ค่างวดประจำเดือนกันยายน">
           </div>
 
-          <div style="background: var(--color-primary-soft); border: 1px solid rgba(22, 142, 161, 0.2); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.74rem; color: var(--color-primary-dark); line-height: 1.4;">
+          <div style="background: var(--color-primary-soft); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.74rem; color: var(--color-primary-dark); line-height: 1.4;">
             <i class="fa-solid fa-shield-halved"></i> <strong>ป้องกันรายจ่ายซ้ำ:</strong> เงินจะตัดจากกระเป๋าเงินเพื่อลดเงินต้นของสัญญาหนี้โดยตรง เฉพาะส่วนดอกเบี้ยเท่านั้นที่จะถูกบันทึกเป็นรายจ่ายในระบบ
           </div>
 
@@ -4698,7 +4713,7 @@
   <div id="authModal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" onclick="closeAllDrawers()">
     <div class="drawer-sheet" onclick="event.stopPropagation()" style="max-width: 440px;">
       <div class="drawer-header">
-        <div class="drawer-title" id="authModalTitle">🔐 เข้าสู่ระบบ FreelanceHub</div>
+        <div class="drawer-title" id="authModalTitle">เข้าสู่ระบบ FreelanceHub</div>
         <button class="drawer-close-btn" onclick="closeAllDrawers()" aria-label="ปิดหน้าต่าง">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -4719,7 +4734,7 @@
             <input type="password" id="authPassword" class="form-input" placeholder="••••••••" required autocomplete="current-password">
           </div>
 
-          <div id="authErrorMsg" style="display: none; padding: 10px 14px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); color: #ef4444; font-size: 0.8rem; margin-bottom: 14px;"></div>
+          <div id="authErrorMsg" style="display: none; padding: 10px 14px; background: var(--color-danger-soft); border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-size: 0.8rem; margin-bottom: 14px;"></div>
 
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <button type="submit" id="authSubmitBtn" class="btn-primary" style="width: 100%; justify-content: center; height: 44px; font-size: 0.95rem;">
@@ -4740,7 +4755,7 @@
   <div id="changePasswordModal" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle" onclick="closeAllDrawers()">
     <div class="drawer-sheet" onclick="event.stopPropagation()" style="max-width: 440px;">
       <div class="drawer-header">
-        <div class="drawer-title" id="changePasswordTitle">🔑 เปลี่ยนรหัสผ่านส่วนตัว</div>
+        <div class="drawer-title" id="changePasswordTitle">เปลี่ยนรหัสผ่านส่วนตัว</div>
         <button class="drawer-close-btn" onclick="closeAllDrawers()" aria-label="ปิดหน้าต่าง">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -4761,7 +4776,7 @@
             <input type="password" id="confirmPassword" class="form-input" placeholder="••••••••" required minlength="8" autocomplete="new-password">
           </div>
 
-          <div id="changePasswordErrorMsg" style="display: none; padding: 10px 14px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); color: #ef4444; font-size: 0.8rem; margin-bottom: 14px;"></div>
+          <div id="changePasswordErrorMsg" style="display: none; padding: 10px 14px; background: var(--color-danger-soft); border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-size: 0.8rem; margin-bottom: 14px;"></div>
 
           <div style="display: flex; gap: 10px;">
             <button type="button" class="btn-secondary" onclick="closeAllDrawers()" style="flex: 1; justify-content: center; height: 42px;">
@@ -4783,7 +4798,7 @@
     <div class="drawer-sheet" onclick="event.stopPropagation()" style="max-width: 480px; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.25);">
       <div class="drawer-header" style="border-bottom: 1px solid var(--border-color); padding: 18px 24px; position: relative;">
         <div class="drawer-title" id="onboardingTitle" style="font-size: 1.15rem; font-weight: 800; color: var(--color-primary-dark); display: flex; align-items: center; gap: 8px;">
-          <span>🚀</span> ยินดีต้อนรับสู่ FreelanceHub
+          <i class="fa-solid fa-rocket" aria-hidden="true"></i> ยินดีต้อนรับสู่ FreelanceHub
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
           <div id="onboardingStepIndicator" style="font-size: 0.78rem; font-weight: 700; color: var(--color-primary); background: var(--color-primary-light); padding: 4px 10px; border-radius: 999px;">
@@ -4802,7 +4817,7 @@
           <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 18px;">
             ระบุชื่อแสดงและสายงาน เพื่อจัดเตรียมระบบให้เหมาะสมกับการทำงานของคุณ
           </p>
-          <div id="obErrorAlertStep1" style="display: none; padding: 10px 14px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); color: #ef4444; font-size: 0.8rem; margin-bottom: 14px;"></div>
+          <div id="obErrorAlertStep1" style="display: none; padding: 10px 14px; background: var(--color-danger-soft); border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-size: 0.8rem; margin-bottom: 14px;"></div>
           <div class="form-group" style="margin-bottom: 16px;">
             <label class="form-label" for="obDisplayName">ชื่อสตูดิโอ / ชื่อที่ใช้แสดง *</label>
             <input type="text" id="obDisplayName" class="form-input" placeholder="เช่น Natthawit Studio, ปอ กราฟิกดีไซน์" required>
@@ -4810,11 +4825,11 @@
           <div class="form-group" style="margin-bottom: 20px;">
             <label class="form-label" for="obProfession">สายงานหลักของคุณ</label>
             <select id="obProfession" class="form-select">
-              <option value="ช่างภาพ / ช่างวิดีโอ">📷 ช่างภาพ / โปรดักชันวิดีโอ</option>
-              <option value="กราฟิกดีไซน์ / ครีเอทีฟ">🎨 กราฟิกดีไซน์ / ครีเอทีฟ</option>
-              <option value="นักพัฒนาซอฟต์แวร์ / ไอที">💻 โปรแกรมเมอร์ / ไอที</option>
-              <option value="คอนเทนต์ครีเอเตอร์ / การตลาด">✍️ คอนเทนต์ / การตลาดออนไลน์</option>
-              <option value="ฟรีแลนซ์ทั่วไป" selected>💼 ฟรีแลนซ์ทั่วไป</option>
+              <option value="ช่างภาพ / ช่างวิดีโอ">ช่างภาพ / โปรดักชันวิดีโอ</option>
+              <option value="กราฟิกดีไซน์ / ครีเอทีฟ">กราฟิกดีไซน์ / ครีเอทีฟ</option>
+              <option value="นักพัฒนาซอฟต์แวร์ / ไอที">โปรแกรมเมอร์ / ไอที</option>
+              <option value="คอนเทนต์ครีเอเตอร์ / การตลาด">คอนเทนต์ / การตลาดออนไลน์</option>
+              <option value="ฟรีแลนซ์ทั่วไป" selected>ฟรีแลนซ์ทั่วไป</option>
             </select>
           </div>
           <div style="display: flex; justify-content: flex-end;">
@@ -4837,9 +4852,9 @@
           <div class="form-group" style="margin-bottom: 16px;">
             <label class="form-label" for="obWalletType">ประเภทกระเป๋าเงิน</label>
             <select id="obWalletType" class="form-select">
-              <option value="bank" selected>🏦 บัญชีธนาคาร (Bank Account)</option>
-              <option value="cash">💵 เงินสด (Cash)</option>
-              <option value="e-wallet">📱 E-Wallet / PromptPay</option>
+              <option value="bank" selected>บัญชีธนาคาร (Bank Account)</option>
+              <option value="cash">เงินสด (Cash)</option>
+              <option value="e-wallet">E-Wallet / PromptPay</option>
             </select>
           </div>
           <div class="form-group" style="margin-bottom: 20px;">
@@ -4871,16 +4886,16 @@
             <div>• <strong>บัญชีเริ่มต้น:</strong> <span id="obSummaryWallet">-</span></div>
             <div>• <strong>ยอดเงินตั้งต้น:</strong> <span id="obSummaryBal" style="color: var(--color-primary); font-weight: 700;">฿0.00</span></div>
             <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-color); font-size: 0.78rem; color: var(--text-muted);">
-              ✅ เตรียม 9 หมวดหมู่พื้นฐาน (ค่าจ้าง, มัดจำ, ค่าอุปกรณ์, ค่าเดินทาง, สตูดิโอ ฯลฯ)
+              <i class="fa-solid fa-circle-check" aria-hidden="true"></i> เตรียม 9 หมวดหมู่พื้นฐาน (ค่าจ้าง, มัดจำ, ค่าอุปกรณ์, ค่าเดินทาง, สตูดิโอ ฯลฯ)
             </div>
           </div>
-          <div id="obErrorAlert" style="display: none; padding: 10px 14px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); color: #ef4444; font-size: 0.8rem; margin-bottom: 14px;"></div>
+          <div id="obErrorAlert" style="display: none; padding: 10px 14px; background: var(--color-danger-soft); border: 1px solid var(--color-danger-border); border-radius: var(--radius-md); color: var(--color-danger); font-size: 0.8rem; margin-bottom: 14px;"></div>
           <div style="display: flex; justify-content: space-between;">
             <button type="button" class="btn-secondary" onclick="goToOnboardingStep(2)" style="height: 44px; padding: 0 18px;">
               <i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> ย้อนกลับ
             </button>
             <button type="button" id="obFinishBtn" class="btn-primary" onclick="handleFinishOnboarding()" style="height: 44px; padding: 0 24px; font-weight: 800; background: var(--color-primary-dark);">
-              🚀 เริ่มต้นใช้งานเลย
+              <i class="fa-solid fa-rocket" aria-hidden="true"></i> เริ่มต้นใช้งานเลย
             </button>
           </div>
         </div>
@@ -4890,7 +4905,7 @@
   </div>
 
 <!-- Toast Message -->
-  <div id="toast">บันทึกสำเร็จ 🎉</div>
+  <div id="toast">บันทึกสำเร็จ</div>
 
   
   <script>
@@ -5067,13 +5082,13 @@
     var thaiDaysShort = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 
     var JOB_CONFIG = {
-      'วันถ่ายงาน': { color: 'var(--job-shoot)', bg: 'var(--job-shoot-bg)', border: 'var(--job-shoot)', icon: '🎬', label: 'ถ่ายงาน' },
-      'วันตัดงาน': { color: 'var(--job-edit)', bg: 'var(--job-edit-bg)', border: 'var(--job-edit)', icon: '💻', label: 'ตัดต่อ' },
-      'ส่งงาน': { color: 'var(--job-deliver)', bg: 'var(--job-deliver-bg)', border: 'var(--job-deliver)', icon: '📦', label: 'ส่งงาน' },
-      'ประชุม': { color: 'var(--job-meeting)', bg: 'var(--job-meeting-bg)', border: 'var(--job-meeting)', icon: '📝', label: 'ประชุม' },
-      'วันเดินทาง': { color: 'var(--job-travel)', bg: 'var(--job-travel-bg)', border: 'var(--job-travel)', icon: '🚗', label: 'เดินทาง' },
-      'วันพัก': { color: 'var(--job-rest)', bg: 'var(--job-rest-bg)', border: 'var(--job-rest)', icon: '🏖️', label: 'วันพัก' },
-      'งานทั่วไป': { color: 'var(--job-general)', bg: 'var(--job-general-bg)', border: 'var(--job-general)', icon: '📌', label: 'ทั่วไป' }
+      'วันถ่ายงาน': { color: 'var(--job-shoot)', bg: 'var(--job-shoot-bg)', border: 'var(--job-shoot)', icon: '<i class="fa-solid fa-clapperboard" aria-hidden="true"></i>', label: 'ถ่ายงาน' },
+      'วันตัดงาน': { color: 'var(--job-edit)', bg: 'var(--job-edit-bg)', border: 'var(--job-edit)', icon: '<i class="fa-solid fa-laptop" aria-hidden="true"></i>', label: 'ตัดต่อ' },
+      'ส่งงาน': { color: 'var(--job-deliver)', bg: 'var(--job-deliver-bg)', border: 'var(--job-deliver)', icon: '<i class="fa-solid fa-box" aria-hidden="true"></i>', label: 'ส่งงาน' },
+      'ประชุม': { color: 'var(--job-meeting)', bg: 'var(--job-meeting-bg)', border: 'var(--job-meeting)', icon: '<i class="fa-solid fa-users" aria-hidden="true"></i>', label: 'ประชุม' },
+      'วันเดินทาง': { color: 'var(--job-travel)', bg: 'var(--job-travel-bg)', border: 'var(--job-travel)', icon: '<i class="fa-solid fa-car" aria-hidden="true"></i>', label: 'เดินทาง' },
+      'วันพัก': { color: 'var(--job-rest)', bg: 'var(--job-rest-bg)', border: 'var(--job-rest)', icon: '<i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i>', label: 'วันพัก' },
+      'งานทั่วไป': { color: 'var(--job-general)', bg: 'var(--job-general-bg)', border: 'var(--job-general)', icon: '<i class="fa-solid fa-thumbtack" aria-hidden="true"></i>', label: 'ทั่วไป' }
     };
 
     function escapeHtml(str) {
@@ -5258,10 +5273,11 @@
 
       // Update Mobile Nav
       document.querySelectorAll('.mobile-bottom-nav .nav-tab-btn').forEach(function(btn) {
-        var isActive = btn.getAttribute('data-tab') === tabId || (btn.getAttribute('data-tab') === 'more' && ['todos', 'bills', 'equipment', 'export', 'settings'].includes(tabId));
+        var isActive = btn.getAttribute('data-tab') === tabId || (btn.getAttribute('data-tab') === 'more' && ['todos', 'projects', 'bills', 'equipment', 'export', 'settings'].includes(tabId));
         btn.classList.toggle('active', isActive);
         if (isActive) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
       });
+      updateNavIndicator();
 
       // Update Desktop Sidebar
       document.querySelectorAll('.sidebar-item').forEach(function(item) {
@@ -5307,6 +5323,28 @@
       }
 
       window.scrollTo(0, 0);
+    }
+
+    // Slides the selected capsule of the floating bottom navigation under the active tab.
+    function updateNavIndicator() {
+      var nav = document.querySelector('.mobile-bottom-nav');
+      if (!nav || !nav.style) return;
+      var active = nav.querySelector('.nav-tab-btn.active');
+      if (!active || !active.offsetWidth) { nav.style.setProperty('--nav-ind-o', '0'); return; }
+      nav.style.setProperty('--nav-ind-x', active.offsetLeft + 'px');
+      nav.style.setProperty('--nav-ind-w', active.offsetWidth + 'px');
+      nav.style.setProperty('--nav-ind-o', '1');
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('resize', updateNavIndicator);
+      window.addEventListener('load', function() {
+        updateNavIndicator();
+        var monthEl = document.getElementById('mobileHeaderMonth');
+        var today = new Date();
+        if (monthEl && typeof thaiMonthsFull !== 'undefined') {
+          monthEl.textContent = thaiMonthsFull[today.getMonth()] + ' ' + (today.getFullYear() + 543);
+        }
+      });
     }
 
     function openContextAction() {
@@ -5858,7 +5896,7 @@
           }
 
           if (typeof saveWalletsToLocal === 'function') saveWalletsToLocal();
-          showToast('แก้ไขรายการเงินสำเร็จ 🎉');
+          showToast('แก้ไขรายการเงินสำเร็จ');
         } else {
           // Atomic Create RPC
           var rpcParams = {
@@ -5902,7 +5940,7 @@
           }
 
           if (typeof saveWalletsToLocal === 'function') saveWalletsToLocal();
-          showToast('บันทึกรายการเงินสำเร็จ 🎉');
+          showToast('บันทึกรายการเงินสำเร็จ');
         }
 
         if (reqInput) reqInput.value = '';
@@ -5995,7 +6033,7 @@
 
         appData.transactions = appData.transactions.filter(function(t) { return t.id !== numId; });
 
-        showToast('ลบรายการเงินแล้ว 🗑️');
+        showToast('ลบรายการเงินแล้ว');
         closeAllDrawers();
         renderDashboard();
         renderTransactions();
@@ -6520,11 +6558,11 @@
         if (editId) {
           var res = await db.from('jobs').update(payload).eq('id', editId);
           if (res.error) throw res.error;
-          showToast('แก้ไขคิวงานสำเร็จ 🎉');
+          showToast('แก้ไขคิวงานสำเร็จ');
         } else {
           var res = await db.from('jobs').insert([Object.assign({}, payload, { is_complete: false })]);
           if (res.error) throw res.error;
-          showToast('บันทึกคิวงานใหม่สำเร็จ 🎬');
+          showToast('บันทึกคิวงานใหม่สำเร็จ');
         }
         closeAllDrawers();
         await loadAllData();
@@ -6551,7 +6589,7 @@
         setSyncStatus('saving');
         var res = await db.from('jobs').delete().eq('id', id);
         if (res.error) throw res.error;
-        showToast('ลบคิวงานเรียบร้อยแล้ว 🗑️');
+        showToast('ลบคิวงานเรียบร้อยแล้ว');
         closeAllDrawers();
         await loadAllData();
       } catch(e) {
@@ -6764,6 +6802,11 @@
 
       if (kpiIncEl) kpiIncEl.textContent = '+฿' + periodInc.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       if (kpiExpEl) kpiExpEl.textContent = '−฿' + periodExp.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      // Hero card mirrors the same period totals shown in the KPI cards (presentation only).
+      var heroIncEl = document.getElementById('dashHeroIncome');
+      var heroExpEl = document.getElementById('dashHeroExpense');
+      if (heroIncEl && kpiIncEl) heroIncEl.textContent = kpiIncEl.textContent;
+      if (heroExpEl && kpiExpEl) heroExpEl.textContent = kpiExpEl.textContent;
       if (kpiNetEl) {
         kpiNetEl.textContent = (periodNet >= 0 ? '+฿' : '−฿') + Math.abs(periodNet).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         kpiNetEl.style.color = periodNet >= 0 ? 'var(--color-primary)' : 'var(--color-danger)';
@@ -6850,7 +6893,7 @@
         if (checklistItems.length > 0) {
           if (uncheckedList.length === 0) {
             billsListEl.innerHTML = '<div style="text-align:center; padding:18px 12px; color:var(--color-success); font-size:0.84rem; font-weight:700;">' +
-              '<i class="fa-solid fa-circle-check" style="font-size:1.2rem; margin-bottom:6px; display:block;"></i> เช็กรายจ่ายประจำเดือนนี้ครบถ้วนแล้ว 🎉</div>';
+              '<i class="fa-solid fa-circle-check" style="font-size:1.2rem; margin-bottom:6px; display:block;"></i> เช็กรายจ่ายประจำเดือนนี้ครบถ้วนแล้ว</div>';
           } else {
             billsListEl.innerHTML = uncheckedList.slice(0, 3).map(function(item) {
               return '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--color-surface-muted); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:10px 14px;">' +
@@ -6867,7 +6910,7 @@
           }
         } else if (unpaidBills.length === 0) {
           billsListEl.innerHTML = '<div style="text-align:center; padding:18px 12px; color:var(--color-success); font-size:0.84rem; font-weight:700;">' +
-            '<i class="fa-solid fa-circle-check" style="font-size:1.2rem; margin-bottom:6px; display:block;"></i> ชำระบิลประจำเดือนนี้ครบถ้วนแล้ว 🎉</div>';
+            '<i class="fa-solid fa-circle-check" style="font-size:1.2rem; margin-bottom:6px; display:block;"></i> ชำระบิลประจำเดือนนี้ครบถ้วนแล้ว</div>';
         } else {
           billsListEl.innerHTML = unpaidBills.slice(0, 3).map(function(b) {
             return '<div style="display:flex; justify-content:space-between; align-items:center; background:var(--color-surface-muted); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:10px 14px;">' +
@@ -7002,7 +7045,7 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#18202C',
+              backgroundColor: '#1D1D1F',
               titleColor: '#FFFFFF',
               bodyColor: '#FFFFFF',
               padding: 10,
@@ -7149,7 +7192,7 @@
 
         if (reconCalc.status === 'NO_OP') {
           localStorage.setItem(getUserStorageKey('natthawit_last_recon_date'), date);
-          showToast('ยอดเงินตรงกัน บันทึกการตรวจสอบเรียบร้อย 🎉');
+          showToast('ยอดเงินตรงกัน บันทึกการตรวจสอบเรียบร้อย');
           closeAllDrawers();
           renderDashboard();
           return;
@@ -7211,9 +7254,9 @@
 
         localStorage.setItem(getUserStorageKey('natthawit_last_recon_date'), date);
         if (resData && resData.status === 'NO_OP') {
-          showToast('ยอดเงินตรงกัน บันทึกการตรวจสอบเรียบร้อย 🎉');
+          showToast('ยอดเงินตรงกัน บันทึกการตรวจสอบเรียบร้อย');
         } else {
-          showToast('ปรับยอดเงิน ' + targetWallet.name + ' เป็น ฿' + actual.toLocaleString(undefined, { minimumFractionDigits: 2 }) + ' เรียบร้อยแล้ว ✨');
+          showToast('ปรับยอดเงิน ' + targetWallet.name + ' เป็น ฿' + actual.toLocaleString(undefined, { minimumFractionDigits: 2 }) + ' เรียบร้อยแล้ว');
         }
         closeAllDrawers();
         renderDashboard();
@@ -7275,7 +7318,7 @@
         await loadAllData();
         if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
 
-        showToast('ชำระบิล "' + b.item + '" สำเร็จ 🎉');
+        showToast('ชำระบิล "' + b.item + '" สำเร็จ');
         renderDashboard();
         renderBills();
         renderTransactions();
@@ -7368,7 +7411,7 @@
       renderTodos();
       try {
         await db.from('jobs').update({ is_complete: nextState }).eq('id', id);
-        showToast(nextState ? 'ทำเสร็จแล้ว 🎉' : 'ยกเลิกสถานะเสร็จ');
+        showToast(nextState ? 'ทำเสร็จแล้ว' : 'ยกเลิกสถานะเสร็จ');
       } catch(e) {
         console.error(e);
       }
@@ -7398,7 +7441,7 @@
       input.value = '';
       try {
         await db.from('jobs').insert([payload]);
-        showToast('เพิ่มสิ่งที่ต้องทำแล้ว 🎉');
+        showToast('เพิ่มสิ่งที่ต้องทำแล้ว');
         await loadAllData();
       } catch(e) {
         console.error(e);
@@ -7418,7 +7461,7 @@
 
       try {
         await db.from('jobs').insert([payload]);
-        showToast('บันทึกสิ่งที่ต้องทำแล้ว 🎉');
+        showToast('บันทึกสิ่งที่ต้องทำแล้ว');
         closeAllDrawers();
         await loadAllData();
       } catch(e) {
@@ -7429,7 +7472,7 @@
     async function deleteTodo(id) {
       if (confirm('ต้องการลบรายการสิ่งที่ต้องทำนี้ใช่หรือไม่?')) {
         await db.from('jobs').delete().eq('id', id);
-        showToast('ลบรายการแล้ว 🗑️');
+        showToast('ลบรายการแล้ว');
         await loadAllData();
       }
     }
@@ -7588,7 +7631,7 @@
           await loadAllData();
           if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
 
-          showToast('เปลี่ยนสถานะเป็นรอจ่าย และคืนยอดเข้ากระเป๋าแล้ว ↩️');
+          showToast('เปลี่ยนสถานะเป็นรอจ่าย และคืนยอดเข้ากระเป๋าแล้ว');
           renderDashboard();
           renderBills();
           renderTransactions();
@@ -7640,7 +7683,7 @@
         }
 
         if (res.error) throw res.error;
-        showToast('เพิ่มบิลประจำแล้ว 🎉');
+        showToast('เพิ่มบิลประจำแล้ว');
         closeAllDrawers();
         await loadAllData();
       } catch(e) {
@@ -7656,7 +7699,7 @@
     async function deleteBill(id) {
       if (confirm('ต้องการลบบิลนี้ใช่หรือไม่?')) {
         await db.from('bills').delete().eq('id', id);
-        showToast('ลบบิลแล้ว 🗑️');
+        showToast('ลบบิลแล้ว');
         await loadAllData();
       }
     }
@@ -7706,7 +7749,7 @@
 
       try {
         await db.from('equipment').insert([payload]);
-        showToast('ลงทะเบียนอุปกรณ์สำเร็จ 🎥');
+        showToast('ลงทะเบียนอุปกรณ์สำเร็จ');
         closeAllDrawers();
         await loadAllData();
       } catch(e) {
@@ -7717,7 +7760,7 @@
     async function deleteEq(id) {
       if (confirm('ต้องการลบอุปกรณ์นี้ใช่หรือไม่?')) {
         await db.from('equipment').delete().eq('id', id);
-        showToast('ลบอุปกรณ์แล้ว 🗑️');
+        showToast('ลบอุปกรณ์แล้ว');
         await loadAllData();
       }
     }
@@ -7879,7 +7922,7 @@
 
         var nowStr = new Date().toISOString().substring(0, 10);
         XLSX.writeFile(wb, 'FreelanceHub_Export_' + nowStr + '.xlsx');
-        showToast('📥 ส่งออกไฟล์ Excel ครบทุกแผ่นงานสำเร็จ');
+        showToast('ส่งออกไฟล์ Excel ครบทุกแผ่นงานสำเร็จ');
       } catch(e) {
         console.error('Excel export error:', e);
         alert('เกิดข้อผิดพลาดในการสร้างไฟล์ Excel: ' + (e.message || e));
@@ -7954,8 +7997,8 @@
         '</head>' +
         '<body>' +
           '<div class="no-print-bar">' +
-            '<button class="btn-print" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>' +
-            '<button class="btn-close" onclick="window.close()">✖️ ปิด</button>' +
+            '<button class="btn-print" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>' +
+            '<button class="btn-close" onclick="window.close()">ปิด</button>' +
           '</div>' +
           '<div class="page">' +
             '<div class="header-row">' +
@@ -8029,7 +8072,7 @@
       printWindow.document.open();
       printWindow.document.write(htmlContent);
       printWindow.document.close();
-      showToast('สร้างเอกสาร ' + docTitle + ' สำเร็จ 📄');
+      showToast('สร้างเอกสาร ' + docTitle + ' สำเร็จ');
     }
 
     // =========================================================
@@ -8047,7 +8090,7 @@
         matchedCats.forEach(function(c) {
           html += '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '</option>';
         });
-        html += '<option value="__ADD_NEW__">➕ เพิ่มหมวดหมู่ใหม่...</option>';
+        html += '<option value="__ADD_NEW__">+ เพิ่มหมวดหมู่ใหม่...</option>';
         txSelect.innerHTML = html;
         if (selectedVal) txSelect.value = selectedVal;
       }
@@ -8082,7 +8125,7 @@
         if (res.data) {
           appData.categories.push(res.data[0]);
           renderCategoryOptions(name);
-          showToast('เพิ่มหมวดหมู่เรียบร้อย 🎉');
+          showToast('เพิ่มหมวดหมู่เรียบร้อย');
         }
       } catch(e) {
         console.error(e);
@@ -8289,6 +8332,9 @@
     });
 
     function openMoreDrawer() {
+      document.querySelectorAll('#moreDrawer .more-tile').forEach(function(tile) {
+        tile.classList.toggle('active', tile.getAttribute('data-tab') === currentTab);
+      });
       openDrawer('moreDrawer');
     }
 
@@ -8313,12 +8359,12 @@
       }
 
       if (authMode === 'signup') {
-        if (titleEl) titleEl.textContent = '📝 สมัครสมาชิก FreelanceHub';
+        if (titleEl) titleEl.textContent = 'สมัครสมาชิก FreelanceHub';
         if (subEl) subEl.textContent = 'สร้างบัญชีผู้ใช้ใหม่สำหรับจัดการระบบบัญชีและการเงิน';
         if (submitBtn) submitBtn.textContent = 'สมัครสมาชิกใหม่';
         if (toggleBtn) toggleBtn.textContent = 'มีบัญชีอยู่แล้ว? เข้าสู่ระบบที่นี่';
       } else {
-        if (titleEl) titleEl.textContent = '🔐 เข้าสู่ระบบ FreelanceHub';
+        if (titleEl) titleEl.textContent = 'เข้าสู่ระบบ FreelanceHub';
         if (subEl) subEl.textContent = 'เข้าสู่ระบบเพื่อดูข้อมูลและบันทึกการเปลี่ยนแปลงของคุณ';
         if (submitBtn) submitBtn.textContent = 'เข้าสู่ระบบ';
         if (toggleBtn) toggleBtn.textContent = 'ยังไม่มีบัญชี? สมัครสมาชิกใหม่';
@@ -8354,12 +8400,12 @@
         if (authMode === 'signup') {
           var res = await db.auth.signUp({ email: email, password: password });
           if (res.error) throw res.error;
-          showToast('สมัครสมาชิกสำเร็จ 🎉 กรุณาตรวจสอบอีเมลหรือเข้าสู่ระบบ');
+          showToast('สมัครสมาชิกสำเร็จ กรุณาตรวจสอบอีเมลหรือเข้าสู่ระบบ');
           closeAllDrawers();
         } else {
           var res = await db.auth.signInWithPassword({ email: email, password: password });
           if (res.error) throw res.error;
-          showToast('เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ 👋');
+          showToast('เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ');
           closeAllDrawers();
           loadAllData();
         }
@@ -8383,7 +8429,7 @@
         appAccessState = null;
         clearAppDataAndScreens();
         updateAuthUI();
-        showToast('ออกจากระบบเรียบร้อยแล้ว 👋');
+        showToast('ออกจากระบบเรียบร้อยแล้ว');
       } catch (err) {
         console.error('Sign out error:', err);
         alert('เกิดข้อผิดพลาดในการออกจากระบบ: ' + err.message);
@@ -8508,7 +8554,7 @@
       try {
         var res = await db.auth.updateUser({ password: newPwd });
         if (res.error) throw res.error;
-        showToast('🔑 เปลี่ยนรหัสผ่านใหม่สำเร็จเรียบร้อยแล้ว');
+        showToast('เปลี่ยนรหัสผ่านใหม่สำเร็จเรียบร้อยแล้ว');
         closeAllDrawers();
       } catch (err) {
         console.error('Change password error:', err);
@@ -8723,9 +8769,9 @@
 
         closeOnboardingWizard();
         if (res.data && res.data.status === 'ALREADY_COMPLETED') {
-          showToast('ระบบได้รับการตั้งค่าเรียบร้อยแล้ว ยินดีต้อนรับกลับ 👋');
+          showToast('ระบบได้รับการตั้งค่าเรียบร้อยแล้ว ยินดีต้อนรับกลับ');
         } else {
-          showToast('🎉 ยินดีต้อนรับสู่ FreelanceHub จัดเตรียมระบบเรียบร้อยแล้ว!');
+          showToast('ยินดีต้อนรับสู่ FreelanceHub จัดเตรียมระบบเรียบร้อยแล้ว!');
         }
         await loadAllData();
       } catch (err) {
@@ -8738,7 +8784,7 @@
       } finally {
         if (isMutationSessionValid(sessionGen, sessionUserId) && finishBtn) {
           finishBtn.disabled = false;
-          finishBtn.innerHTML = '🚀 เริ่มต้นใช้งานเลย';
+          finishBtn.innerHTML = '<i class="fa-solid fa-rocket" aria-hidden="true"></i> เริ่มต้นใช้งานเลย';
         }
       }
     }
@@ -9167,7 +9213,7 @@
 
         if (typeof saveWalletsToLocal === 'function') saveWalletsToLocal();
         closeAllDrawers();
-        showToast('โอนเงินสำเร็จ ฿' + amount.toLocaleString() + ' 💸');
+        showToast('โอนเงินสำเร็จ ฿' + amount.toLocaleString() + '');
         renderDashboard();
         renderTransactions();
         setSyncStatus('synced');
@@ -9210,7 +9256,7 @@
         if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
 
         if (typeof saveWalletsToLocal === 'function') saveWalletsToLocal();
-        showToast('ยกเลิกรายการโอนเงินทั้งชุดเรียบร้อย ↩️');
+        showToast('ยกเลิกรายการโอนเงินทั้งชุดเรียบร้อย');
         closeAllDrawers();
         renderDashboard();
         renderTransactions();
@@ -9600,7 +9646,7 @@
       if (countEl) countEl.textContent = receivables.length + ' งาน';
 
       if (receivables.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--color-text-muted); font-size:0.88rem;">ไม่มีงานที่มียอดค้างรับในขณะนี้ 🎉</div>';
+        container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--color-text-muted); font-size:0.88rem;">ไม่มีงานที่มียอดค้างรับในขณะนี้</div>';
       } else {
         var html = '';
         receivables.forEach(function(item) {
@@ -9914,7 +9960,7 @@
 
       saveDebtsToLocal();
       closeAllDrawers();
-      showToast('บันทึกรายการหนี้เรียบร้อยแล้ว 💳');
+      showToast('บันทึกรายการหนี้เรียบร้อยแล้ว');
       renderDashboard();
     }
 
@@ -9939,7 +9985,7 @@
         saveDebtsToLocal();
 
         closeAllDrawers();
-        showToast('ลบรายการหนี้เรียบร้อย 🗑️');
+        showToast('ลบรายการหนี้เรียบร้อย');
         renderDashboard();
       } catch(err) {
         console.error('Error deleting debt:', err);
@@ -10062,7 +10108,7 @@
 
         if (typeof saveWalletsToLocal === 'function') saveWalletsToLocal();
         closeAllDrawers();
-        showToast('บันทึกชำระงวดสำเร็จ ฿' + total.toLocaleString() + ' 🎉');
+        showToast('บันทึกชำระงวดสำเร็จ ฿' + total.toLocaleString() + '');
         renderDashboard();
         renderDebts();
         renderTransactions();
@@ -10256,7 +10302,7 @@
 
       saveCardsToLocal();
       closeAllDrawers();
-      showToast('บันทึกข้อมูลบัตรเรียบร้อยแล้ว 💳');
+      showToast('บันทึกข้อมูลบัตรเรียบร้อยแล้ว');
       renderDashboard();
     }
 
@@ -10281,7 +10327,7 @@
         saveCardsToLocal();
 
         closeAllDrawers();
-        showToast('ลบบัตรเรียบร้อย 🗑️');
+        showToast('ลบบัตรเรียบร้อย');
         renderDashboard();
       } catch(err) {
         console.error('Error deleting card:', err);
@@ -10480,7 +10526,7 @@
         renderDashboard();
         saveAppDataSnapshot();
         setSyncStatus('synced');
-        showToast(nextState ? 'เช็กรายการแล้ว ✔️' : 'ยกเลิกการเช็กแล้ว ↩️');
+        showToast(nextState ? 'เช็กรายการแล้ว' : 'ยกเลิกการเช็กแล้ว');
       } catch (err) {
         if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
         console.error('Error toggling checklist item:', err);
@@ -10561,14 +10607,14 @@
           var res = await db.from('recurring_checklist_items').update(payload).eq('id', parseInt(editIdVal, 10));
           if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
           if (res.error) throw res.error;
-          showToast('แก้ไขรายการเตือนความจำแล้ว 🎉');
+          showToast('แก้ไขรายการเตือนความจำแล้ว');
         } else {
           payload.user_id = currentUser ? currentUser.id : null;
           payload.created_at = new Date().toISOString();
           var res = await db.from('recurring_checklist_items').insert([payload]);
           if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
           if (res.error) throw res.error;
-          showToast('เพิ่มรายการเตือนความจำแล้ว 🎉');
+          showToast('เพิ่มรายการเตือนความจำแล้ว');
         }
 
         closeAllDrawers();
@@ -10595,7 +10641,7 @@
         var res = await db.from('recurring_checklist_items').delete().eq('id', id);
         if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
         if (res.error) throw res.error;
-        showToast('ลบรายการแล้ว 🗑️');
+        showToast('ลบรายการแล้ว');
         await loadAllData();
       } catch (err) {
         if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
