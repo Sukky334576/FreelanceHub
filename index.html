@@ -2770,6 +2770,15 @@
             </div>
           </div>
 
+          <button type="button" class="fin-entry-btn" onclick="switchTab('finance')">
+            <span class="fin-entry-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+            <span class="fin-entry-text">
+              <span class="fin-entry-title">ดูแดชบอร์ดภาพรวมการเงิน</span>
+              <span class="fin-entry-sub">แยกบัญชีทำงานและบัญชีส่วนตัว</span>
+            </span>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+
           <!-- Search & Filter Bar -->
           <div class="tx-search-bar">
             <div class="search-input-wrap">
@@ -3317,6 +3326,72 @@
       <!-- =======================================================
            TAB 8: รายงานและส่งออก (EXPORT & REPORTS)
            ======================================================= -->
+      <!-- =======================================================
+           TAB: แดชบอร์ดภาพรวมการเงิน (แยกบัญชีทำงาน / บัญชีส่วนตัว)
+           ======================================================= -->
+      <section id="tab-finance" class="tab-view">
+        <div class="page-container">
+          <div class="page-header fin-header">
+            <button type="button" class="fin-back-btn" onclick="switchTab('transactions')" aria-label="กลับไปหน้าบันทึกเงิน">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            </button>
+            <h2 class="page-title" style="margin-bottom: 0;">ภาพรวมการเงิน</h2>
+          </div>
+
+          <div class="segmented-control" style="margin-bottom: 12px;" role="tablist" aria-label="เลือกบัญชี">
+            <button class="segmented-btn active" id="btnFinScopeStudio" role="tab" onclick="setFinScope('studio')">บัญชีทำงาน</button>
+            <button class="segmented-btn" id="btnFinScopePersonal" role="tab" onclick="setFinScope('personal')">บัญชีส่วนตัว</button>
+          </div>
+
+          <div class="month-bar">
+            <button class="month-nav-btn" onclick="changeFinMonth(-1)" aria-label="เดือนก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="month-label" id="finMonthDisplay"></div>
+            <button class="month-nav-btn" onclick="changeFinMonth(1)" aria-label="เดือนถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+
+          <div class="balance-hero-card fin-hero">
+            <div class="balance-hero-label" style="display:flex; align-items:center;">
+              <i class="fa-solid fa-briefcase" id="finHeroIcon" aria-hidden="true"></i>
+              <span id="finHeroLabel">บัญชีทำงาน • คงเหลือสุทธิเดือนนี้</span>
+            </div>
+            <div class="balance-hero-amount tabular-nums" id="finHeroNet">฿0.00</div>
+            <div class="hero-metrics">
+              <div class="hero-metric income">
+                <span class="hero-metric-label">รับเข้า</span>
+                <span class="hero-metric-val tabular-nums" id="finHeroIncome">฿0.00</span>
+              </div>
+              <div class="hero-metric expense">
+                <span class="hero-metric-label">จ่ายออก</span>
+                <span class="hero-metric-val tabular-nums" id="finHeroExpense">฿0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-surface fin-card">
+            <h3 class="fin-card-title">เทียบสองบัญชีในเดือนนี้</h3>
+            <div id="finCompare"></div>
+          </div>
+
+          <div class="card-surface fin-card">
+            <h3 class="fin-card-title">รับเข้าและจ่ายออก 6 เดือนล่าสุด</h3>
+            <div class="fin-legend"><span class="fin-legend-item income">รับเข้า</span><span class="fin-legend-item expense">จ่ายออก</span></div>
+            <div id="finTrend" class="fin-trend"></div>
+          </div>
+
+          <div class="card-surface fin-card">
+            <h3 class="fin-card-title">หมวดรายจ่ายสูงสุด</h3>
+            <div id="finExpenseCats"></div>
+          </div>
+
+          <div class="card-surface fin-card">
+            <h3 class="fin-card-title">ที่มาของรายรับ</h3>
+            <div id="finIncomeCats"></div>
+          </div>
+
+          <p class="fin-note">แยกบัญชีตามป้าย "สตูดิโอ" (บัญชีทำงาน) และ "ส่วนตัว" ที่เลือกตอนบันทึกแต่ละรายการ ไม่รวมรายการโอนย้ายและปรับยอด</p>
+        </div>
+      </section>
+
       <section id="tab-export" class="tab-view">
         <div class="page-container">
           <div class="page-header">
@@ -5244,6 +5319,7 @@
 
     function renderAll() {
       renderTransactions();
+      if (currentTab === 'finance') renderFinanceOverview();
       renderCalendar();
       renderDashboard();
       renderTodos();
@@ -5273,7 +5349,7 @@
 
       // Update Mobile Nav
       document.querySelectorAll('.mobile-bottom-nav .nav-tab-btn').forEach(function(btn) {
-        var isActive = btn.getAttribute('data-tab') === tabId || (btn.getAttribute('data-tab') === 'more' && ['todos', 'projects', 'bills', 'equipment', 'export', 'settings'].includes(tabId));
+        var isActive = btn.getAttribute('data-tab') === tabId || (btn.getAttribute('data-tab') === 'transactions' && tabId === 'finance') || (btn.getAttribute('data-tab') === 'more' && ['todos', 'projects', 'bills', 'equipment', 'export', 'settings'].includes(tabId));
         btn.classList.toggle('active', isActive);
         if (isActive) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
       });
@@ -5281,7 +5357,7 @@
 
       // Update Desktop Sidebar
       document.querySelectorAll('.sidebar-item').forEach(function(item) {
-        var isActive = item.getAttribute('data-tab') === tabId;
+        var isActive = item.getAttribute('data-tab') === tabId || (item.getAttribute('data-tab') === 'transactions' && tabId === 'finance');
         item.classList.toggle('active', isActive);
         if (isActive) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
       });
@@ -5289,6 +5365,7 @@
       // Update Desktop Topbar Titles
       var titles = {
         'transactions': { title: 'บันทึกเงิน', sub: 'จัดการกระแสเงินสดและธุรกรรมสตูดิโอ', btn: 'บันทึกเงิน' },
+        'finance': { title: 'ภาพรวมการเงิน', sub: 'สรุปรับเข้า-จ่ายออก แยกบัญชีทำงานและบัญชีส่วนตัว', btn: 'บันทึกเงิน' },
         'calendar': { title: 'ตารางงาน', sub: 'ปฏิทินงาน ไทม์ไลน์ และนัดหมายสตูดิโอ', btn: 'เพิ่มงาน' },
         'dashboard': { title: 'ภาพรวม', sub: 'สรุปการเงิน คิวงาน และเรื่องเร่งด่วน', btn: 'บันทึกเงิน' },
         'todos': { title: 'สิ่งที่ต้องทำ', sub: 'จัดลำดับและติดตามสิ่งที่ต้องทำประจำวัน', btn: 'เพิ่มสิ่งที่ต้องทำ' },
@@ -5314,6 +5391,8 @@
       if (tabId === 'calendar' && previousTab !== 'calendar') {
         setCalViewMode('month');
       }
+
+      if (tabId === 'finance') renderFinanceOverview();
 
       if (tabId === 'dashboard') {
         setTimeout(function() {
@@ -5389,6 +5468,135 @@
       }
       txDisplayLimit = 35;
       renderTransactions();
+    }
+
+    // =========================================================
+    // แดชบอร์ดภาพรวมการเงิน: แยกบัญชีทำงาน (สตูดิโอ) / บัญชีส่วนตัว
+    // ใช้ตัวกรองและนิยามรายรับ-รายจ่ายชุดเดียวกับหน้าบันทึกเงิน
+    // =========================================================
+    var finScope = 'studio';
+
+    function setFinScope(scope) {
+      finScope = (scope === 'personal') ? 'personal' : 'studio';
+      renderFinanceOverview();
+    }
+
+    function changeFinMonth(delta) {
+      changeTxMonth(delta);
+      renderFinanceOverview();
+    }
+
+    function finMoney(n) {
+      return '฿' + (n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Totals for one scope in one month, same rules as renderTransactions().
+    function finMonthTotals(scope, year, month) {
+      var yStr = String(year);
+      var mStr = String(month + 1).padStart(2, '0');
+      var out = { income: 0, expense: 0, incomeCats: {}, expenseCats: {} };
+      (appData.transactions || []).forEach(function(t) {
+        if (!t.date || t.date.length < 7) return;
+        if (t.date.substring(0, 4) !== yStr || t.date.substring(5, 7) !== mStr) return;
+        if (parseTxMetadata(t.details).scope !== scope) return;
+        var amt = parseFloat(t.amount) || 0;
+        var cat = t.category || 'ไม่ระบุหมวด';
+        if (isOperatingIncome(t)) {
+          out.income += amt;
+          out.incomeCats[cat] = (out.incomeCats[cat] || 0) + amt;
+        } else if (isOperatingExpense(t)) {
+          out.expense += amt;
+          out.expenseCats[cat] = (out.expenseCats[cat] || 0) + amt;
+        }
+      });
+      out.net = out.income - out.expense;
+      return out;
+    }
+
+    function finCategoryRows(cats, total, kind) {
+      var names = Object.keys(cats).sort(function(a, b) { return cats[b] - cats[a]; });
+      if (!names.length) return '<div class="fin-empty">ยังไม่มีรายการในเดือนนี้</div>';
+      var shown = names.slice(0, 5);
+      var rest = names.slice(5).reduce(function(sum, n) { return sum + cats[n]; }, 0);
+      var rows = shown.map(function(n) { return { name: n, amt: cats[n] }; });
+      if (rest > 0) rows.push({ name: 'อื่น ๆ (' + (names.length - 5) + ' หมวด)', amt: rest });
+      var max = rows.reduce(function(m, r) { return Math.max(m, r.amt); }, 0) || 1;
+      return rows.map(function(r) {
+        var pct = total > 0 ? Math.round((r.amt / total) * 100) : 0;
+        return '<div class="fin-cat-row">' +
+          '<div class="fin-cat-head"><span class="fin-cat-name">' + escapeHtml(r.name) + '</span>' +
+          '<span class="fin-cat-amt tabular-nums">' + finMoney(r.amt) + ' <span class="fin-cat-pct">' + pct + '%</span></span></div>' +
+          '<div class="fin-bar-track"><div class="fin-bar-fill ' + kind + '" style="width:' + Math.max(2, (r.amt / max) * 100).toFixed(1) + '%"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderFinanceOverview() {
+      var hero = document.getElementById('finHeroNet');
+      if (!hero) return;
+      var isPersonal = finScope === 'personal';
+      var scopeName = isPersonal ? 'บัญชีส่วนตัว' : 'บัญชีทำงาน';
+
+      document.getElementById('btnFinScopeStudio')?.classList.toggle('active', !isPersonal);
+      document.getElementById('btnFinScopePersonal')?.classList.toggle('active', isPersonal);
+      var monthEl = document.getElementById('finMonthDisplay');
+      if (monthEl) monthEl.textContent = thaiMonthsFull[txSelectedMonth] + ' ' + (txSelectedYear + 543);
+
+      var studio = finMonthTotals('studio', txSelectedYear, txSelectedMonth);
+      var personal = finMonthTotals('personal', txSelectedYear, txSelectedMonth);
+      var cur = isPersonal ? personal : studio;
+
+      var labelEl = document.getElementById('finHeroLabel');
+      if (labelEl) labelEl.textContent = scopeName + ' • คงเหลือสุทธิเดือนนี้';
+      var iconEl = document.getElementById('finHeroIcon');
+      if (iconEl) iconEl.className = 'fa-solid ' + (isPersonal ? 'fa-user' : 'fa-briefcase');
+      hero.textContent = (cur.net < 0 ? '-' : '') + finMoney(Math.abs(cur.net));
+      hero.classList.toggle('negative', cur.net < 0);
+      document.getElementById('finHeroIncome').textContent = finMoney(cur.income);
+      document.getElementById('finHeroExpense').textContent = finMoney(cur.expense);
+
+      // Side-by-side comparison of the two accounts
+      var cmp = document.getElementById('finCompare');
+      if (cmp) {
+        cmp.innerHTML = [['studio', 'บัญชีทำงาน', studio], ['personal', 'บัญชีส่วนตัว', personal]].map(function(row) {
+          var d = row[2];
+          return '<button type="button" class="fin-compare-row' + (row[0] === finScope ? ' active' : '') + '" onclick="setFinScope(\'' + row[0] + '\')">' +
+            '<span class="fin-compare-name">' + row[1] + '</span>' +
+            '<span class="fin-compare-nums">' +
+              '<span class="fin-compare-net tabular-nums' + (d.net < 0 ? ' negative' : '') + '">' + (d.net < 0 ? '-' : '') + finMoney(Math.abs(d.net)) + '</span>' +
+              '<span class="fin-compare-sub tabular-nums">รับ ' + finMoney(d.income) + ' • จ่าย ' + finMoney(d.expense) + '</span>' +
+            '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      // 6-month trend ending at the selected month
+      var months = [];
+      for (var i = 5; i >= 0; i--) {
+        var dt = new Date(txSelectedYear, txSelectedMonth - i, 1);
+        var tot = finMonthTotals(finScope, dt.getFullYear(), dt.getMonth());
+        months.push({ label: thaiMonthsFull[dt.getMonth()], income: tot.income, expense: tot.expense });
+      }
+      var peak = months.reduce(function(m, x) { return Math.max(m, x.income, x.expense); }, 0);
+      var trend = document.getElementById('finTrend');
+      if (trend) {
+        trend.innerHTML = peak <= 0
+          ? '<div class="fin-empty">ยังไม่มีรายการในช่วง 6 เดือนนี้</div>'
+          : months.map(function(m) {
+              return '<div class="fin-trend-row">' +
+                '<span class="fin-trend-label">' + m.label + '</span>' +
+                '<span class="fin-trend-bars">' +
+                  '<span class="fin-trend-line"><span class="fin-bar-track"><span class="fin-bar-fill income" style="width:' + ((m.income / peak) * 100).toFixed(1) + '%"></span></span><span class="fin-trend-val tabular-nums">' + finMoney(m.income) + '</span></span>' +
+                  '<span class="fin-trend-line"><span class="fin-bar-track"><span class="fin-bar-fill expense" style="width:' + ((m.expense / peak) * 100).toFixed(1) + '%"></span></span><span class="fin-trend-val tabular-nums">' + finMoney(m.expense) + '</span></span>' +
+                '</span>' +
+              '</div>';
+            }).join('');
+      }
+
+      var expBox = document.getElementById('finExpenseCats');
+      if (expBox) expBox.innerHTML = finCategoryRows(cur.expenseCats, cur.expense, 'expense');
+      var incBox = document.getElementById('finIncomeCats');
+      if (incBox) incBox.innerHTML = finCategoryRows(cur.incomeCats, cur.income, 'income');
     }
 
     function onTxSearchChange() {
@@ -8886,7 +9094,7 @@
       var initTab = 'dashboard';
       if (window.location.hash) {
         var h = window.location.hash.substring(1);
-        if (['transactions', 'calendar', 'dashboard', 'todos', 'projects', 'bills', 'equipment', 'export', 'settings'].includes(h)) {
+        if (['transactions', 'finance', 'calendar', 'dashboard', 'todos', 'projects', 'bills', 'equipment', 'export', 'settings'].includes(h)) {
           initTab = h;
         }
       }

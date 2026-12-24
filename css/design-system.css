@@ -890,3 +890,88 @@ body.keyboard-open .mobile-bottom-nav { display: none; }
   .fh-skeleton { animation: none; }
 }
 @media print { body::before { display: none; } }
+
+/* ============================================================
+   13. Finance overview (แดชบอร์ดภาพรวมการเงิน แยกบัญชีทำงาน/ส่วนตัว)
+   ============================================================ */
+.fin-entry-btn {
+  width: 100%; min-height: 64px; margin-bottom: 16px; padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  background: var(--surface); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-lg, 22px);
+  box-shadow: var(--shadow-card, 0 8px 24px rgba(0,0,0,.06));
+  cursor: pointer; font-family: inherit;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fin-entry-btn:active { transform: scale(0.97); }
+.fin-entry-icon {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: var(--color-on-primary, #fff); font-size: 18px;
+}
+.fin-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fin-entry-title { font-size: 15px; font-weight: 600; line-height: 1.5; }
+.fin-entry-sub { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.fin-entry-btn > i { color: var(--text-tertiary); font-size: 16px; flex-shrink: 0; }
+
+.fin-header { display: flex; align-items: center; gap: 8px; }
+.fin-back-btn {
+  width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-secondary); color: var(--text-primary); font-size: 18px;
+}
+.fin-back-btn:active { transform: scale(0.97); }
+.fin-hero { position: relative; overflow: hidden; margin-top: 16px; margin-bottom: 16px; }
+.fin-hero .hero-metrics { padding-bottom: 0; }
+.fin-card-title { font-size: 16px; font-weight: 600; line-height: 1.5; margin: 0 0 12px; color: var(--text-primary); }
+.fin-empty { font-size: 14px; color: var(--text-secondary); padding: 8px 0; }
+.fin-note { font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin: 4px 4px 24px; }
+
+.fin-compare-row {
+  width: 100%; min-height: 64px; padding: 12px 16px; margin-top: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+  background: var(--surface-inset); color: var(--text-primary);
+  border: 1px solid transparent; border-radius: 18px; cursor: pointer; font-family: inherit;
+  transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fin-compare-row:first-child { margin-top: 0; }
+.fin-compare-row.active { background: var(--surface); border-color: var(--border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+.fin-compare-name { font-size: 15px; font-weight: 600; }
+.fin-compare-nums { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+.fin-compare-net { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.fin-compare-net.negative, .fin-hero .balance-hero-amount.negative { color: var(--expense); }
+.fin-hero .balance-hero-amount.negative { color: #FF8A8F; }
+.fin-compare-sub { font-size: 12px; color: var(--text-secondary); text-align: right; }
+
+.fin-bar-track { display: block; flex: 1; height: 8px; border-radius: 999px; background: var(--surface-inset); overflow: hidden; }
+.fin-bar-fill { display: block; height: 100%; border-radius: 999px; }
+.fin-bar-fill.income { background: var(--income); }
+.fin-bar-fill.expense { background: var(--expense); }
+.fin-cat-row { padding: 10px 0; }
+.fin-cat-row + .fin-cat-row { border-top: 1px solid var(--border); }
+.fin-cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+.fin-cat-name { font-size: 14px; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.fin-cat-amt { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.fin-cat-pct { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+
+.fin-legend { display: flex; gap: 16px; margin-bottom: 12px; }
+.fin-legend-item { font-size: 12px; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+.fin-legend-item::before { content: ""; width: 8px; height: 8px; border-radius: 50%; }
+.fin-legend-item.income::before { background: var(--income); }
+.fin-legend-item.expense::before { background: var(--expense); }
+.fin-trend-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.fin-trend-row + .fin-trend-row { border-top: 1px solid var(--border); }
+.fin-trend-label { width: 72px; flex-shrink: 0; font-size: 12px; color: var(--text-secondary); }
+.fin-trend-bars { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.fin-trend-line { display: flex; align-items: center; gap: 8px; }
+.fin-trend-val { width: 96px; flex-shrink: 0; text-align: right; font-size: 12px; font-weight: 500; color: var(--text-primary); }
+@media (min-width: 1024px) { .fin-entry-btn:hover { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.10); } }
+.page-header.fin-header { justify-content: flex-start; }
+.mobile-brand > span:first-child { white-space: nowrap; font-size: 17px; letter-spacing: -0.02em; }
+.mobile-status .status-badge { white-space: nowrap; }
+.mobile-status { flex-shrink: 0; }
+.mobile-brand { min-width: 0; }
+@media (max-width: 400px) { .mobile-brand > span:first-child { font-size: 15px; } .mobile-status { gap: 6px; } }
+.page-header.fin-header { justify-content: flex-start !important; }
+.fin-header .page-title { text-align: left; margin-left: 0; }
+.fin-compare-name { white-space: nowrap; flex-shrink: 0; }
