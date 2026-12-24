@@ -463,7 +463,7 @@ await test('MR10', 'Invoke server.handleRequest directly: root index.html (200),
 
   const resRoot = await request('/');
   assert.strictEqual(resRoot.statusCode, 200, 'Root / must return 200');
-  assert(resRoot.data.includes('Natthawit Studio') || resRoot.data.includes('FreelanceHub'),
+  assert(resRoot.data.includes('Natthawit Studio') || resRoot.data.includes('Sharpen Filmmaker'),
     'Root / must serve index.html content');
 
   const resNul = await request('/index.html%00.png');
