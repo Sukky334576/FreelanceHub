@@ -240,6 +240,47 @@ async function test(name, fn) { await fn(); console.log('PASS: ' + name); n++; }
     assert.doesNotMatch(h.element('dashArchivedWallets').innerHTML, /<img/);
   });
 
+  const PNG = 'data:image/png;base64,iVBORw0KGgo=';
+  await test('a logo is saved through set_wallet_logo after the account, only when it changed, and can be removed', async () => {
+    const h = harness(async (name, a) => ({ data: { success: true, status: 'UPDATED', wallet: serverRow({ id: 1, name: 'กสิกร หลัก', type: 'bank', balance: 1300, opening_balance: 1000, logo: name === 'set_wallet_logo' ? a.p_logo : (h0.logo || null) }) } }));
+    const h0 = { logo: null };
+    h.c.openEditWallet(1); h.fill(editForm); h.c.setWalletLogoField(PNG);
+    await submit(h);
+    assert.deepEqual(h.calls.map(c => c[0]), ['update_wallet_details', 'set_wallet_logo']);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.calls[1][1])), { p_wallet_id: 1, p_logo: PNG });
+    assert.equal(h.c.appData.wallets[0].logo, PNG); assert.equal(h.closed, 1); assert.equal(h.tableWrites, 0);
+    h0.logo = PNG; h.c.openEditWallet(1); assert.equal(h.element('walletLogoData').value, PNG);
+    await submit(h); assert.equal(h.calls.length, 3); // unchanged logo: account details only
+    h.c.openEditWallet(1); h.c.setWalletLogoField('');
+    await submit(h); assert.equal(h.calls[4][1].p_logo, null); assert.equal(h.c.appData.wallets[0].logo, null);
+  });
+
+  await test('when only the logo fails, the new account is kept, said so, and a retry edits it instead of adding another', async () => {
+    let fail = true;
+    const row = () => serverRow({ logo: null });
+    const h = harness(async (name, a) => name === 'set_wallet_logo' && fail ? { error: { message: 'offline' } } : { data: { success: true, status: 'OK', wallet: Object.assign(row(), name === 'set_wallet_logo' ? { logo: a.p_logo } : {}) } });
+    h.c.openAddWalletModal(); h.fill(addForm); h.c.setWalletLogoField(PNG);
+    await submit(h);
+    assert.equal(h.closed, 0); assert.match(h.alerts[0], /บันทึกข้อมูลบัญชีแล้ว แต่บันทึกโลโก้ไม่สำเร็จ/);
+    assert.deepEqual(h.c.appData.wallets.map(w => w.id), [1, 7]);
+    assert.equal(Number(h.element('walletEditId').value), 7); assert.equal(h.element('walletLogoData').value, PNG); assert.equal(h.element('walletOpeningInput').value, '500.00');
+    fail = false; await submit(h);
+    assert.deepEqual(h.calls.map(c => c[0]), ['create_wallet', 'set_wallet_logo', 'update_wallet_details', 'set_wallet_logo']);
+    assert.ok(!('p_opening_balance' in h.calls[2][1])); assert.deepEqual(h.c.appData.wallets.map(w => w.id), [1, 7]); assert.equal(h.closed, 1);
+  });
+
+  await test('only small raster pictures are ever shown, and entries find their account by id before name', async () => {
+    const h = harness(async () => ({}));
+    for (const bad of ['data:image/svg+xml;base64,PHN2Zz4=', 'https://example.com/a.png', PNG + '");}body{display:none}', 'data:image/png;base64,' + 'A'.repeat(40001), undefined, 5]) {
+      const w = serverRow({ logo: bad });
+      assert.doesNotMatch(h.c.walletMarkHtml(w), /has-logo/); assert.equal(h.c.walletInlineLogo(w), '');
+      h.c.appData.wallets = [w]; h.c.syncWalletLogoStyles(); assert.equal(h.element('walletLogoStyles').textContent, '');
+    }
+    h.c.appData.wallets = [serverRow({ id: 1, name: 'A', logo: PNG }), serverRow({ id: 2, name: 'B', logo: null })];
+    h.c.syncWalletLogoStyles(); assert.equal(h.element('walletLogoStyles').textContent, '.wallet-logo-1{background-image:url("' + PNG + '")}');
+    assert.equal(h.c.findTxWallet({ wallet_id: 2 }, 'A').id, 2); assert.equal(h.c.findTxWallet({}, 'A').id, 1); assert.equal(h.c.findTxWallet({}, 'Z'), null);
+  });
+
   await test('signed-out sessions cannot start a wallet write', async () => {
     const h = harness(async () => ({}));
     h.c.currentUser = null; h.fill(addForm);

@@ -1,5 +1,6 @@
 // Wallet management UI. Every write goes through a server RPC:
-//   create_wallet, update_wallet_details, set_wallet_archived, delete_wallet.
+//   create_wallet, update_wallet_details, set_wallet_archived, delete_wallet,
+//   set_wallet_logo.
 // The browser never writes the wallets table directly and never sets a
 // balance; balance corrections go through the reconciliation screen, which
 // records a ledger adjustment. Local state changes only after the server
@@ -12,6 +13,7 @@ function walletErrorMessage(error) {
     ['INVALID_WALLET_NAME', 'ชื่อกระเป๋าเงินต้องมี 1-80 ตัวอักษร'],
     ['INVALID_WALLET_TYPE', 'ประเภทกระเป๋าเงินไม่ถูกต้อง'],
     ['INVALID_WALLET_COLOR', 'รูปแบบสีไม่ถูกต้อง กรุณาเลือกสีใหม่'],
+    ['INVALID_WALLET_LOGO', 'รูปโลโก้ใช้ไม่ได้หรือใหญ่เกินไป กรุณาเลือกรูปใหม่'],
     ['INVALID_WALLET_NOTES', 'หมายเหตุยาวเกิน 500 ตัวอักษร'],
     ['INVALID_OPENING_BALANCE', 'ยอดเงินตั้งต้นไม่ถูกต้องหรือมากเกินไป'],
     ['WALLET_NOT_FOUND', 'ไม่พบกระเป๋าเงินนี้ กรุณารีเฟรชหน้าแล้วลองใหม่'],
@@ -55,6 +57,123 @@ function refreshWalletViews() {
   saveWalletsToLocal();
   renderDashboard();
   populateAllWalletSelects();
+  if (typeof renderTransactions === 'function') renderTransactions(); // its rows show the account logos
+}
+
+// ---------------------------------------------------------------------------
+// Logos. A logo is a small picture stored with the wallet as a data URL. Only
+// raster formats are accepted (the server checks the same pattern and size).
+// Pages refer to it by class, so a long list never repeats the picture itself.
+// ---------------------------------------------------------------------------
+var WALLET_LOGO_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+var WALLET_LOGO_SIZE = 144;
+var WALLET_LOGO_MAX = 40000;
+var walletLogoRequest = 0;
+
+function isWalletLogo(value) {
+  return typeof value === 'string' && value.length <= WALLET_LOGO_MAX && WALLET_LOGO_PATTERN.test(value);
+}
+
+function walletIconClass(type) {
+  return type === 'cash' ? 'fa-money-bill-wave' : (type === 'e-wallet' ? 'fa-mobile-screen' : 'fa-building-columns');
+}
+
+// The square in front of an account name: its logo, or the icon of its type.
+function walletMarkHtml(w) {
+  return isWalletLogo(w.logo)
+    ? '<span class="wallet-mark has-logo wallet-logo-' + Number(w.id) + '" aria-hidden="true"></span>'
+    : '<span class="wallet-mark" aria-hidden="true"><i class="fa-solid ' + walletIconClass(w.type) + '"></i></span>';
+}
+
+// The small logo beside an account name inside a line of text. Empty without a logo.
+function walletInlineLogo(w) {
+  return w && isWalletLogo(w.logo) ? '<span class="wallet-logo-inline wallet-logo-' + Number(w.id) + '" aria-hidden="true"></span>' : '';
+}
+
+// The wallet of an entry: by id, or by exact name for entries saved without one.
+function findTxWallet(t, accountName) {
+  var all = (appData.wallets || []).concat(appData.archivedWallets || []);
+  if (t.wallet_id) return all.find(function(w) { return Number(w.id) === Number(t.wallet_id); }) || null;
+  return all.find(function(w) { return w.name === accountName; }) || null;
+}
+
+function syncWalletLogoStyles() {
+  var el = document.getElementById('walletLogoStyles');
+  if (!el) return;
+  var css = (appData.wallets || []).concat(appData.archivedWallets || []).filter(function(w) { return isWalletLogo(w.logo); })
+    .map(function(w) { return '.wallet-logo-' + Number(w.id) + '{background-image:url("' + w.logo + '")}'; }).join('\n');
+  if (el.textContent !== css) el.textContent = css;
+}
+
+// Shrinks any picture the phone can open to a small square on white. Nearly square
+// pictures fill it; wide or tall ones are shown whole, never cut off.
+function makeWalletLogo(file) {
+  return new Promise(function(resolve, reject) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function() {
+      try {
+        var size = WALLET_LOGO_SIZE, w = img.naturalWidth || size, h = img.naturalHeight || size, ratio = w / h;
+        var scale = (ratio > 0.9 && ratio < 1.12 ? Math.max : Math.min)(size / w, size / h);
+        var canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, (size - w * scale) / 2, (size - h * scale) / 2, w * scale, h * scale);
+        var out = canvas.toDataURL('image/png');
+        if (out.length > 20000) out = canvas.toDataURL('image/jpeg', 0.9);
+        if (out.length > WALLET_LOGO_MAX) out = canvas.toDataURL('image/jpeg', 0.7);
+        if (!isWalletLogo(out)) throw new Error('INVALID_WALLET_LOGO');
+        resolve(out);
+      } catch (err) { reject(err); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); reject(new Error('INVALID_WALLET_LOGO')); };
+    img.src = url;
+  });
+}
+
+function setWalletLogoField(logo) {
+  walletLogoRequest++; // a picture still being prepared belongs to the previous choice
+  document.getElementById('walletLogoData').value = isWalletLogo(logo) ? logo : '';
+  renderWalletLogoPreview();
+}
+
+function renderWalletLogoPreview() {
+  var logo = document.getElementById('walletLogoData').value;
+  var box = document.getElementById('walletLogoPreview');
+  box.className = 'wallet-mark large' + (logo ? ' has-logo' : '');
+  box.style.backgroundImage = logo ? 'url("' + logo + '")' : '';
+  box.innerHTML = logo ? '' : '<i class="fa-solid ' + walletIconClass(document.getElementById('walletTypeInput').value) + '"></i>';
+  document.getElementById('walletLogoPickText').textContent = logo ? 'เปลี่ยนรูป' : 'เลือกรูป';
+  document.getElementById('walletLogoRemove').style.display = logo ? '' : 'none';
+}
+
+async function onWalletLogoPicked(input) {
+  var file = input.files && input.files[0];
+  input.value = ''; // the same file can be picked again
+  if (!file) return;
+  var request = ++walletLogoRequest;
+  try {
+    var logo = await makeWalletLogo(file);
+    if (request === walletLogoRequest) setWalletLogoField(logo);
+  } catch (err) {
+    if (request === walletLogoRequest) alert('เปิดรูปนี้ไม่ได้ กรุณาเลือกรูป PNG หรือ JPG');
+  }
+}
+
+// Returns null when the logo is saved, otherwise a Thai message to show.
+async function saveWalletLogo(id, logo) {
+  try {
+    var res = await db.rpc('set_wallet_logo', { p_wallet_id: Number(id), p_logo: logo || null });
+    var failure = walletRpcFailure(res);
+    if (failure) return failure;
+    if (!res.data.wallet) return 'ยังยืนยันผลการบันทึกไม่ได้ กรุณารีเฟรชหน้าแล้วตรวจสอบ';
+    applyWalletRow(res.data.wallet);
+    return null;
+  } catch (err) {
+    return walletErrorMessage(err);
+  }
 }
 
 function setWalletModalMode(wallet) {
@@ -88,6 +207,7 @@ function openAddWalletModal() {
   document.getElementById('walletOpeningInput').value = '0.00';
   document.getElementById('walletColorInput').value = '#168EA1';
   document.getElementById('walletNotesInput').value = '';
+  setWalletLogoField('');
   setWalletModalMode(null);
   document.getElementById('walletModal').classList.add('active');
 }
@@ -103,6 +223,7 @@ function openEditWallet(id) {
   document.getElementById('walletOpeningInput').value = (parseFloat(w.opening_balance) || 0).toFixed(2);
   document.getElementById('walletColorInput').value = w.color || '#168EA1';
   document.getElementById('walletNotesInput').value = w.notes || '';
+  setWalletLogoField(w.logo);
   setWalletModalMode(w);
   document.getElementById('walletModal').classList.add('active');
 }
@@ -132,6 +253,7 @@ async function handleSaveWallet(e) {
   var type = document.getElementById('walletTypeInput').value;
   var color = document.getElementById('walletColorInput').value;
   var notes = document.getElementById('walletNotesInput').value.trim();
+  var logo = document.getElementById('walletLogoData').value || '';
   if (!name) {
     alert('กรุณากรอกชื่อกระเป๋าเงิน/บัญชี');
     return;
@@ -182,7 +304,20 @@ async function handleSaveWallet(e) {
       alert('บันทึกกระเป๋าเงินไม่สำเร็จ\n' + (failure || 'ยังยืนยันผลการบันทึกไม่ได้ กรุณารีเฟรชหน้าแล้วตรวจสอบ'));
       return;
     }
-    applyWalletRow(res.data.wallet);
+    var saved = res.data.wallet;
+    applyWalletRow(saved);
+    if (logo !== (saved.logo || '')) {
+      var logoFailure = await saveWalletLogo(saved.id, logo);
+      if (!isMutationSessionValid(mutationToken, mutationUserId)) return;
+      if (logoFailure) {
+        // The account itself is saved. Stay on it, so trying again never creates a second one.
+        refreshWalletViews();
+        openEditWallet(Number(saved.id));
+        setWalletLogoField(logo);
+        alert('บันทึกข้อมูลบัญชีแล้ว แต่บันทึกโลโก้ไม่สำเร็จ\n' + logoFailure);
+        return;
+      }
+    }
     closeAllDrawers();
     showToast('บันทึกกระเป๋าเงินเรียบร้อยแล้ว');
     refreshWalletViews();
@@ -307,7 +442,8 @@ function renderArchivedWallets() {
   var hidden = (typeof isBalanceHidden !== 'undefined') && isBalanceHidden;
   var rows = list.map(function(w) {
     return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--color-border);">' +
-      '<div style="min-width:0;">' +
+      walletMarkHtml(w) +
+      '<div style="flex:1 1 0; min-width:0;">' +
         '<div style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(w.name) + '</div>' +
         '<div class="tabular-nums" style="font-size:0.8rem; color:var(--color-text-secondary);">' +
           (hidden ? '฿ ••••••' : formatWalletBaht(w.balance)) + '</div>' +

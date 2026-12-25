@@ -9,6 +9,7 @@ const { PGlite } = require('@electric-sql/pglite');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const migration = read('supabase/migrations/20261118181353_wallet_management_rpcs.sql');
+const logoMigration = read('supabase/migrations/' + fs.readdirSync(path.join(root, 'supabase/migrations')).find(f => f.endsWith('_wallet_logo.sql')));
 
 const userA = '11111111-1111-1111-1111-111111111111';
 const userB = '22222222-2222-2222-2222-222222222222';
@@ -318,6 +319,47 @@ const isNew = f => /^(create_wallet|update_wallet_details|set_wallet_archived|de
       // Deleting an archived, unused wallet is allowed while another stays active.
       await as(pg, userB);
       assert.equal((await rpc(pg, 'public.delete_wallet($1)', [seedB])).status, 'DELETED');
+    });
+
+    await test('logo migration only adds a column, its check and one RPC; rerun is a no-op', async () => {
+      const before = await snapshot(pg);
+      await admin(pg, 'SELECT 1');
+      await pg.exec(logoMigration);
+      const after = await snapshot(pg);
+      const isLogo = f => /^set_wallet_logo\(/.test(f.signature);
+      assert.equal(after.functions.filter(isLogo).length, 1);
+      assert.deepEqual({ ...after, functions: after.functions.filter(f => !isLogo(f)) }, before);
+      await pg.exec(logoMigration);
+      assert.deepEqual(await snapshot(pg), after);
+      const [x] = await admin(pg, `SELECT has_function_privilege('anon',p.oid,'EXECUTE') a, has_function_privilege('authenticated',p.oid,'EXECUTE') b FROM pg_proc p WHERE proname='set_wallet_logo'`);
+      assert.deepEqual(x, { a: false, b: true });
+    });
+
+    await test('an owner can set, keep through edits, and clear a logo; money and history never change', async () => {
+      const png = 'data:image/png;base64,iVBORw0KGgo=', logo = async () => (await admin(pg, 'SELECT logo FROM wallets WHERE id=$1', [created]))[0].logo;
+      const row = await wallet(pg, created), ledgerBefore = await ledger(pg);
+      await as(pg, userA);
+      const result = await rpc(pg, 'public.set_wallet_logo($1,$2)', [created, png]);
+      assert.equal(result.success, true); assert.equal(result.wallet.logo, png);
+      assert.deepEqual(await wallet(pg, created), row); assert.deepEqual(await ledger(pg), ledgerBefore);
+      await as(pg, userA);
+      const edited = await rpc(pg, 'public.update_wallet_details($1,$2,$3,$4,$5)', [created, row.name, row.type, row.color, row.notes]);
+      assert.equal(edited.wallet.logo, png);
+      await as(pg, userA);
+      await rpc(pg, 'public.set_wallet_logo($1,NULL)', [created]);
+      assert.equal(await logo(), null); assert.deepEqual(await wallet(pg, created), row);
+    });
+
+    await test('logos are refused for another owner, an unapproved user, a script-capable or oversized picture', async () => {
+      const png = 'data:image/png;base64,iVBORw0KGgo=', all = () => admin(pg, 'SELECT id, logo FROM wallets ORDER BY id'), before = await all();
+      await as(pg, userB); await assert.rejects(rpc(pg, 'public.set_wallet_logo($1,$2)', [created, png]), /WALLET_NOT_FOUND/);
+      await as(pg, pending); await assert.rejects(rpc(pg, 'public.set_wallet_logo($1,$2)', [created, png]), /ACCESS_NOT_APPROVED/);
+      await as(pg, null, 'anon'); await assert.rejects(rpc(pg, 'public.set_wallet_logo($1,$2)', [created, png]), /permission denied/);
+      for (const bad of ['data:image/svg+xml;base64,PHN2Zz4=', 'https://example.com/a.png', 'data:image/png;base64,AA"><script>', 'data:image/png;base64,' + 'A'.repeat(40000)]) {
+        await as(pg, userA); await assert.rejects(rpc(pg, 'public.set_wallet_logo($1,$2)', [created, bad]), /INVALID_WALLET_LOGO/);
+        await assert.rejects(admin(pg, 'UPDATE wallets SET logo=$2 WHERE id=$1', [created, bad]), /wallets_logo_small_image/);
+      }
+      assert.deepEqual(await all(), before);
     });
 
     await test('wallet count is capped per user', async () => {

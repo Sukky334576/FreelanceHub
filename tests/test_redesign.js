@@ -86,4 +86,16 @@ test('cards, buttons and the balance card keep their shade and shadow in both th
     assert.doesNotMatch(/--shadow-card: ([^;]+);/.exec(theme)[1], /^none/);
   }
 });
+
+test('nothing at the top of the phone screen is blurred', () => {
+  // iOS 26+ blurs whatever runs under a translucent status bar, and skips a flat, solid bar.
+  assert.doesNotMatch(html, /apple-mobile-web-app-status-bar-style/);
+  const headers = [...css.matchAll(/^\.mobile-header \{([^}]*)\}/gm)].map(m => m[1]).join(';');
+  assert.match(headers, /background: var\(--background\);/); assert.doesNotMatch(headers, /blur\(|color-mix|transparent/);
+  assert.match(headers, /padding-top: calc\(var\(--top-inset\)/);
+  assert.doesNotMatch(read('css/app-ui.css'), /data-theme="dark"\] \.mobile-header/, 'no older rule may repaint the bar in dark mode');
+  // The browser bar colour and the header colour must match, or a seam shows under the clock.
+  const theme = read('js/theme.js'), bg = [...css.matchAll(/^  --background: (#\w+);/gm)].map(m => m[1]);
+  assert.deepEqual(bg, ['#F5F5F7', '#121212']); for (const c of bg) assert.ok(theme.includes(c), c);
+});
 console.log(`ALL ${n} REDESIGN TESTS PASSED`);

@@ -108,7 +108,7 @@
   color: var(--text-secondary); font-size: 16px; cursor: pointer;
 }
 .theme-toggle:hover { background: var(--color-surface-muted); color: var(--color-primary); }
-.login-theme-toggle { position: absolute; top: max(20px, env(safe-area-inset-top)); right: 20px; }
+.login-theme-toggle { position: absolute; top: max(20px, var(--top-inset, 0px)); right: 20px; }
 .appearance-card { margin-bottom: 16px; }
 .theme-picker { border: 0; min-width: 0; }
 .theme-picker legend { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
@@ -122,7 +122,6 @@
 .theme-options button[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary-dark); background: var(--color-primary-soft); font-weight: 700; }
 :root[data-theme="dark"] .desktop-sidebar,
 :root[data-theme="dark"] .desktop-topbar,
-:root[data-theme="dark"] .mobile-header,
 :root[data-theme="dark"] .mobile-bottom-nav { background: #141414; }
 :root[data-theme="dark"] .sidebar-item i { color: var(--text-muted); }
 :root[data-theme="dark"] .sidebar-item.active i { color: var(--color-primary); }

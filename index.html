@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Sharpen Filmmaker">
   <meta name="theme-color" content="#F5F5F7">
   <meta name="color-scheme" content="light dark">
@@ -2575,6 +2574,7 @@
   <!-- Design system: outline icon layer + tokens, materials and components -->
   <link rel="stylesheet" href="css/icons.css">
   <link rel="stylesheet" href="css/design-system.css">
+  <style id="walletLogoStyles"></style>
 </head>
 <body>
 
@@ -3581,9 +3581,15 @@
             <input type="text" id="jobLocation" class="form-input" placeholder="เช่น สตูดิโอ A, สยามสแควร์, ออนไลน์">
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="jobBudget">งบประมาณ (บาท)</label>
-            <input type="number" id="jobBudget" class="form-input" placeholder="0.00" step="any" inputmode="decimal">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="jobBudget">งบประมาณ (บาท)</label>
+              <input type="number" id="jobBudget" class="form-input" placeholder="0.00" step="any" inputmode="decimal">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="jobPaid">รับเงินมาแล้ว (บาท)</label>
+              <input type="number" id="jobPaid" class="form-input" placeholder="เช่น มัดจำ" step="any" inputmode="decimal">
+            </div>
           </div>
 
           <details class="form-more" id="jobMoreFields">
@@ -4264,6 +4270,7 @@
           </div>
         </div>
 
+        <p class="receive-hint">แตะงานเพื่อใส่ยอดที่รับแล้ว หรือกดว่ารับเงินครบ</p>
         <div id="receivablesList" style="display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto;">
           <!-- Rendered dynamically -->
         </div>
@@ -4294,8 +4301,20 @@
           </div>
 
           <div class="form-group">
+            <span class="form-label" id="walletLogoLabel">โลโก้บัญชี</span>
+            <div class="wallet-logo-field">
+              <span id="walletLogoPreview" class="wallet-mark large" aria-hidden="true"></span>
+              <button type="button" class="btn-compact" aria-describedby="walletLogoLabel" onclick="document.getElementById('walletLogoFile').click()"><i class="fa-solid fa-camera" aria-hidden="true"></i> <span id="walletLogoPickText">เลือกรูป</span></button>
+              <button type="button" class="btn-compact" id="walletLogoRemove" style="display: none;" onclick="setWalletLogoField('')">เอาออก</button>
+              <input type="file" id="walletLogoFile" accept="image/*" hidden onchange="onWalletLogoPicked(this)">
+              <input type="hidden" id="walletLogoData" value="">
+            </div>
+            <p class="receive-hint">เลือกจากรูปในเครื่อง รูปสี่เหลี่ยมจัตุรัสจะพอดีที่สุด</p>
+          </div>
+
+          <div class="form-group">
             <label class="form-label" for="walletTypeInput">ประเภทกระเป๋าเงิน</label>
-            <select id="walletTypeInput" class="form-select">
+            <select id="walletTypeInput" class="form-select" onchange="renderWalletLogoPreview()">
               <option value="bank">บัญชีธนาคาร (Bank)</option>
               <option value="cash">เงินสด (Cash)</option>
               <option value="e-wallet">e-Wallet (TrueMoney, Rabbit ฯลฯ)</option>
@@ -5212,6 +5231,7 @@
       body.innerHTML = html;
       body.scrollTop = 0;
       var drawer = document.getElementById('detailDrawer');
+      _drawerSnapshots.detailDrawer = readDrawerFields(drawer); // new content, so nothing typed yet
       if (drawer.classList.contains('active')) focusFirstInModal(drawer);
       else openDrawer('detailDrawer');
     }
@@ -5320,6 +5340,7 @@
           '<h3>' + escapeHtml(j.title || 'ไม่มีชื่องาน') + '</h3>' +
           '<span class="job-state ' + getJobScheduleStatus(j).cls + '">' + escapeHtml(getJobScheduleStatus(j).text) + '</span>' +
         '</div>' +
+        (fin.budget || fin.received ? renderJobReceiveForm(j, fin) : '') +
         '<dl class="detail-list">' +
           detailRow('วันที่', range ? range + ' ' + (parseInt(j.date, 10) + 543) : (formatThaiShortDate(j.date) || 'ไม่ระบุวันที่')) +
           detailRow('เวลา', getJobTimeText(j)) +
@@ -5332,7 +5353,6 @@
           detailRow('รายละเอียด', escapeHtml(j.description)) +
           detailRow('หมายเหตุ', escapeHtml(stripJobTimePrefix(j.remark))) +
         '</dl>' +
-        (fin.budget ? renderProgress(fin.received, fin.budget) : '') +
         (txs.length ? '<h4 class="fold-subtitle">รายการเงินของคิวนี้</h4><div class="tx-group-card">' + txs.map(renderTxRow).join('') + '</div>' : '') +
         '<div class="sheet-list" data-id="' + escapeHtml(j.id) + '">' +
           sheetItem('closeAllDrawers(); openEditJob(this.parentNode.dataset.id)', 'fa-pen', 'แก้ไขคิวงาน') +
@@ -5340,6 +5360,80 @@
           sheetItem('openAddTxForJob(this.parentNode.dataset.id, \'รายจ่าย\')', 'fa-minus', 'บันทึกรายจ่ายของงานนี้') +
           sheetItem('deleteJob(this.parentNode.dataset.id)', 'fa-trash-can', 'ลบคิวงาน', 'danger') +
         '</div>');
+    }
+
+    // What the client has paid for a job so far, deposits included. It is a note on the job:
+    // wallets change only through income entries, and getJobFinancials uses the larger of the two.
+    function renderJobReceiveForm(j, fin) {
+      return '<form class="receive-box" data-id="' + escapeHtml(j.id) + '" novalidate onsubmit="handleSaveJobPaid(event)">' +
+        (fin.budget ? renderProgress(fin.received, fin.budget) : '') +
+        '<div class="form-group">' +
+          '<label class="form-label" for="jobPaidInput">รับเงินมาแล้วทั้งหมด (บาท)</label>' +
+          '<div class="receive-row">' +
+            '<input type="number" id="jobPaidInput" class="form-input" placeholder="0.00" step="any" inputmode="decimal" value="' + (fin.received || '') + '">' +
+            '<button type="submit" class="btn-compact">บันทึกยอด</button>' +
+          '</div>' +
+          '<p class="receive-hint">ใส่ยอดรวมทุกงวด นับมัดจำด้วย ช่องนี้ไม่เพิ่มเงินในกระเป๋า</p>' +
+        '</div>' +
+        (fin.unpaid > 0 ? '<button type="button" class="btn-compact primary" onclick="markJobPaidInFull(this.form.dataset.id)"><i class="fa-solid fa-check" aria-hidden="true"></i> รับเงินครบแล้ว ' + formatBaht(fin.budget) + '</button>' : '') +
+      '</form>';
+    }
+
+    function setJobPaidField(value) {
+      var el = document.getElementById('jobPaid');
+      el.value = value;
+      el.dataset.initial = el.value;
+    }
+
+    // Returns the typed amount, or null after showing what is wrong. Blank means nothing received yet.
+    function readPaidAmount(inputId, fromIncome) {
+      var el = document.getElementById(inputId), raw = String(el.value).trim();
+      var amount = raw === '' ? 0 : Math.round(parseFloat(raw) * 100) / 100;
+      if ((el.validity && el.validity.badInput) || !isFinite(amount) || amount < 0) {
+        showFieldError(inputId, 'ใส่จำนวนเงินเป็นตัวเลขตั้งแต่ 0 ขึ้นไป');
+        return null;
+      }
+      if (amount < fromIncome) {
+        showFieldError(inputId, 'งานนี้มีรายรับที่บันทึกไว้แล้ว ' + formatBaht(fromIncome) + ' ยอดรวมต้องไม่น้อยกว่านี้');
+        return null;
+      }
+      return amount;
+    }
+
+    function handleSaveJobPaid(e) {
+      e.preventDefault();
+      var id = e.target.dataset.id, fin = getJobFinancials(findJob(id));
+      var amount = readPaidAmount('jobPaidInput', fin.fromIncome);
+      if (amount === null) return;
+      if (amount === fin.received) { showToast('ยอดนี้บันทึกไว้แล้ว'); return; }
+      return saveJobPaid(id, amount, e);
+    }
+
+    function markJobPaidInFull(id) {
+      return saveJobPaid(id, getJobFinancials(findJob(id)).budget);
+    }
+
+    async function saveJobPaid(id, amount, e) {
+      if (!beginSave('jobPaid', e)) return;
+      try {
+        setSyncStatus('saving');
+        var res = await db.from('jobs').update({ paid_amount: amount }).eq('id', id);
+        if (res.error) throw res.error;
+        await loadAllData();
+        var saved = findJob(id);
+        if (saved) saved.paid_amount = amount; // a reload that began before this save would still show the old amount
+        // Refresh whichever of the two sheets is still open.
+        if (document.getElementById('receivablesModal').classList.contains('active')) openReceivablesModal();
+        if (document.getElementById('detailDrawer').classList.contains('active')) openJobDetail(id);
+        var unpaid = getJobFinancials(findJob(id)).unpaid;
+        showToast(unpaid > 0 ? 'บันทึกแล้ว ยังค้างรับ ' + formatBaht(unpaid) : 'บันทึกแล้ว งานนี้รับเงินครบ');
+      } catch (err) {
+        console.error('Error saving received amount:', err);
+        alert('บันทึกยอดที่รับแล้วไม่สำเร็จ: ' + (err.message || 'เครือข่ายขัดข้อง'));
+        setSyncStatus('error');
+      } finally {
+        endSave('jobPaid', e);
+      }
     }
 
     function openAddTxForJob(jobId, type) {
@@ -5366,17 +5460,22 @@
       return { text: (isIncome ? '+' : (isMove ? '' : '−')) + formatBaht(parseFloat(t.amount) || 0), cls: isIncome ? 'income' : (isMove ? '' : 'expense') };
     }
 
+    // The account of an entry, with its logo when it has one.
+    function renderTxAccount(t, meta) {
+      return meta.account ? walletInlineLogo(findTxWallet(t, meta.account)) + escapeHtml(meta.account) : '';
+    }
+
     function renderTxRow(t) {
       var meta = parseTxMetadata(t.details), icon = getCategoryIconInfo(t.category, t.type), amt = getTxAmountView(t), job = resolveTxJob(t).job;
       var check = needsJobLinkCheck(t);
       var title = meta.details || t.category || 'ทั่วไป';
-      var sub = [job ? getJobLabel(job) : (t.related_job || (title !== t.category ? t.category : '')), meta.account].filter(Boolean);
+      var sub = [escapeHtml(job ? getJobLabel(job) : (t.related_job || (title !== t.category ? t.category : ''))), renderTxAccount(t, meta)].filter(Boolean);
       return '<button type="button" class="tx-row" data-id="' + escapeHtml(t.id) + '" onclick="' + (check ? 'closeAllDrawers(); openEditTx' : 'openTxDetail') + '(this.dataset.id)">' +
         '<span class="tx-icon-circle"><i class="' + icon.icon + '" aria-hidden="true"></i></span>' +
         '<span class="tx-body">' +
           '<span class="tx-title">' + escapeHtml(title) + '</span>' +
           '<span class="tx-amount ' + amt.cls + '">' + amt.text + '</span>' +
-          '<span class="tx-sub">' + sub.map(escapeHtml).join(' • ') + '</span>' +
+          '<span class="tx-sub">' + sub.join(' • ') + '</span>' +
           (check ? '<span class="tx-job-check">ตรวจการผูกงาน: แตะเพื่อเลือกคิว</span>' : '') +
         '</span>' +
       '</button>';
@@ -5392,7 +5491,7 @@
           detailRow('รายละเอียด', escapeHtml(meta.details)) +
           detailRow('วันที่', formatThaiShortDate(t.date) || escapeHtml(t.date) || 'ไม่ระบุวันที่') +
           detailRow('หมวดหมู่', escapeHtml(t.category)) +
-          detailRow('บัญชี', escapeHtml(meta.account)) +
+          detailRow('บัญชี', renderTxAccount(t, meta)) +
           detailRow('ขอบเขต', meta.scope === 'personal' ? 'ส่วนตัว' : 'สตูดิโอ') +
           detailRow('โปรเจกต์', job ? escapeHtml(getJobLabel(job)) : escapeHtml(t.related_job)) +
         '</dl>' +
@@ -6898,6 +6997,7 @@
       document.getElementById('jobEndTime').value = '18:00';
       document.getElementById('jobLocation').value = '';
       document.getElementById('jobBudget').value = '';
+      setJobPaidField('');
       document.getElementById('jobProfit').value = '';
       document.getElementById('jobDescription').value = '';
       document.getElementById('jobRemark').value = '';
@@ -6929,6 +7029,7 @@
 
       document.getElementById('jobLocation').value = job.location || '';
       document.getElementById('jobBudget').value = job.budget || '';
+      setJobPaidField(getJobFinancials(job).received || '');
       document.getElementById('jobProfit').value = job.profit || '';
       document.getElementById('jobDescription').value = job.description || '';
       document.getElementById('jobRemark').value = note;
@@ -6999,6 +7100,13 @@
         description: document.getElementById('jobDescription').value.trim(),
         remark: finalRemark
       };
+      // Sent only when it was changed, so income entries that already count are not frozen into the job.
+      var paidEl = document.getElementById('jobPaid');
+      if (paidEl.value !== (paidEl.dataset.initial || '')) {
+        var paid = readPaidAmount('jobPaid', editId ? getJobFinancials(findJob(editId)).fromIncome : 0);
+        if (paid === null) return;
+        payload.paid_amount = paid;
+      }
 
       var btnSubmit = document.getElementById('btnJobSubmit');
       if (btnSubmit) {
@@ -7170,7 +7278,7 @@
     }
 
     function getJobFinancials(j) {
-      if (!j) return { budget: 0, received: 0, unpaid: 0, isOverdue: false };
+      if (!j) return { budget: 0, received: 0, fromIncome: 0, unpaid: 0, isOverdue: false };
       var budget = parseFloat(j.budget) || 0;
       var received = 0;
       var jobId = String(j.id);
@@ -7190,6 +7298,7 @@
           if (linkedJob && String(linkedJob.id) === jobId) received += (parseFloat(t.amount) || 0);
         });
       }
+      var fromIncome = received;
       if (j.paid_amount && parseFloat(j.paid_amount) > received) {
         received = parseFloat(j.paid_amount);
       }
@@ -7198,6 +7307,7 @@
       return {
         budget: budget,
         received: received,
+        fromIncome: fromIncome,
         unpaid: unpaid,
         isOverdue: !!(j.date && j.date < todayStr && unpaid > 0)
       };
@@ -8948,7 +9058,7 @@
     }
 
     // Forms whose input would be lost on close. The slip and document sheets keep theirs, so they are not listed.
-    var CONFIRM_CLOSE = ['txDrawer', 'jobDrawer', 'checklistDrawer', 'billDrawer', 'todoDrawer', 'eqDrawer', 'reconDrawer', 'walletModal', 'transferModal', 'debtModal', 'payDebtModal', 'cardModal', 'onboardingWizardModal'];
+    var CONFIRM_CLOSE = ['txDrawer', 'jobDrawer', 'detailDrawer', 'checklistDrawer', 'billDrawer', 'todoDrawer', 'eqDrawer', 'reconDrawer', 'walletModal', 'transferModal', 'debtModal', 'payDebtModal', 'cardModal', 'onboardingWizardModal'];
     var _drawerSnapshots = {};
     var _drawerOrder = [];
 
@@ -9691,7 +9801,14 @@
 
     function saveWalletsToLocal() {
       var key = getUserStorageKey('natthawit_studio_wallets');
-      localStorage.setItem(key, JSON.stringify(appData.wallets || []));
+      try {
+        localStorage.setItem(key, JSON.stringify(appData.wallets || []));
+      } catch (err) {
+        // Storage is full: the logos are the only large part, and the server still has them.
+        try {
+          localStorage.setItem(key, JSON.stringify((appData.wallets || []).map(function(w) { return Object.assign({}, w, { logo: null }); })));
+        } catch (e) { console.warn('Could not keep a local copy of the wallets:', e); }
+      }
     }
 
     function calculateWalletBalances() {
@@ -9724,12 +9841,11 @@
 
       var total = 0, html = '';
       (appData.wallets || []).forEach(function(w) {
-        var iconClass = w.type === 'cash' ? 'fa-money-bill-wave' : (w.type === 'e-wallet' ? 'fa-mobile-screen' : 'fa-building-columns');
         var bal = parseFloat(w.balance) || 0;
         var typeName = w.type === 'cash' ? 'เงินสด' : (w.type === 'e-wallet' ? 'e-Wallet' : 'ธนาคาร');
         total += bal;
         html += '<button type="button" class="row-link" onclick="openWalletActions(' + w.id + ')">' +
-          '<i class="fa-solid ' + iconClass + ' row-icon" aria-hidden="true"></i>' +
+          walletMarkHtml(w) +
           '<span>' + escapeHtml(w.name) + '<small>' + typeName + (w.notes ? ' • ' + escapeHtml(w.notes) : '') + '</small></span>' +
           '<strong class="tabular-nums' + (bal < 0 ? ' expense' : '') + '">' + (isBalanceHidden ? '฿ ••••••' : formatBaht(bal)) + '</strong><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>';
       });
@@ -9747,17 +9863,18 @@
       var w = (appData.wallets || []).find(function(item) { return item.id === id; });
       if (!w) return;
       openDetailSheet(w.name,
-        '<div class="detail-amount"><span>ยอดในระบบ</span><div class="fit-box"><strong id="detailAmount" class="money-fit"></strong></div></div>' +
+        '<div class="wallet-head">' + walletMarkHtml(w) + '<div class="detail-amount"><span>ยอดในระบบ</span><div class="fit-box"><strong id="detailAmount" class="money-fit"></strong></div></div></div>' +
         '<div class="sheet-list">' +
           sheetItem('closeAllDrawers(); openWalletReconModal(' + w.id + ')', 'fa-scale-balanced', 'กระทบยอดกับบัญชีจริง') +
           sheetItem('closeAllDrawers(); openTransferModal(' + w.id + ')', 'fa-arrow-right-arrow-left', 'โอนออกไปกระเป๋าอื่น') +
-          sheetItem('closeAllDrawers(); openEditWallet(' + w.id + ')', 'fa-pen', 'แก้ไขกระเป๋า') +
+          sheetItem('closeAllDrawers(); openEditWallet(' + w.id + ')', 'fa-pen', 'แก้ไขกระเป๋า<small>ชื่อ โลโก้ ประเภท หมายเหตุ</small>') +
           sheetItem('closeAllDrawers(); deleteWallet(' + w.id + ')', 'fa-trash-can', 'ลบกระเป๋า', 'danger') +
         '</div>');
       setMoney(document.getElementById('detailAmount'), isBalanceHidden ? '฿ ••••••' : formatBaht(w.balance));
     }
 
     function populateAllWalletSelects() {
+      if (typeof syncWalletLogoStyles === 'function') syncWalletLogoStyles();
       // 1. txAccount
       var txAcc = document.getElementById('txAccount');
       if (txAcc) {

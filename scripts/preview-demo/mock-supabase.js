@@ -202,6 +202,7 @@
     execute_debt_payment: function(a) { var d = data.debts.find(function(x) { return x.id === a.p_debt_id; }); d.remaining_principal -= a.p_principal_amount; walletById(a.p_wallet_id).balance -= a.p_total_amount; return { success: true }; },
     create_wallet: function(a) { var w = { id: ++nextId, name: a.p_name, type: a.p_type, color: a.p_color, balance: a.p_opening_balance, opening_balance: a.p_opening_balance, is_archived: false, notes: a.p_notes }; data.wallets.push(w); return { success: true, wallet: w }; },
     update_wallet_details: function(a) { var w = walletById(a.p_wallet_id); Object.assign(w, { name: a.p_name, type: a.p_type, color: a.p_color, notes: a.p_notes }); return { success: true, wallet: w }; },
+    set_wallet_logo: function(a) { var w = walletById(a.p_wallet_id); w.logo = a.p_logo; return { success: true, wallet: w }; },
     set_wallet_archived: function(a) { var w = walletById(a.p_wallet_id); w.is_archived = a.p_archived; return { success: true, wallet: w }; },
     delete_wallet: function(a) { return { success: false, status: 'WALLET_HAS_HISTORY', message: 'กระเป๋านี้มีประวัติรายการอยู่ จึงลบไม่ได้' }; },
     complete_onboarding: function() { return { success: true }; }

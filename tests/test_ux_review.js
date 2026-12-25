@@ -107,6 +107,58 @@ async function test(name, fn) { await fn(); n++; console.log('PASS: ' + name); }
     h.c.appData.jobs[0].paid_amount = 7000; assert.deepEqual(h.received(), [7000, 0]);
   });
 
+  // Typed-in receipts: a deposit first, the rest later, or everything at once.
+  const paidHarness = (tx, error) => {
+    const h = twoJobs(tx), patches = [];
+    h.c.db = { from: table => ({ update: patch => ({ eq: async (col, id) => { patches.push([table, JSON.parse(JSON.stringify(patch)), col, String(id)]); return { error: error || null }; } }) }) };
+    h.c.loadAllData = async () => {};
+    h.toasts = []; h.c.showToast = m => h.toasts.push(m);
+    h.patches = patches;
+    h.type = async value => { h.fill({ jobPaidInput: value }); await h.c.handleSaveJobPaid({ preventDefault() {}, target: { dataset: { id: '1' } } }); };
+    return h;
+  };
+
+  await test('a typed deposit counts as received, leaves the rest outstanding, and touches no wallet or entry', async () => {
+    const h = paidHarness([]);
+    h.c.openJobDetail(1);
+    const sheet = h.el('detailBody').innerHTML;
+    assert.match(sheet, /id="jobPaidInput"/); assert.match(sheet, /รับเงินครบแล้ว ฿10,000/);
+    await h.type('3000');
+    assert.deepEqual(h.patches, [['jobs', { paid_amount: 3000 }, 'id', '1']]);
+    assert.deepEqual(h.received(), [3000, 0]); assert.match(h.toasts[0], /ยังค้างรับ ฿7,000/);
+    assert.match(h.el('detailBody').innerHTML, /value="3000"/);
+    assert.deepEqual(h.writes(), []); assert.deepEqual(h.c.appData.wallets.map(w => w.balance), [6000, 500]);
+  });
+
+  await test('the paid-in-full button closes only that job, and the amount can be put back', async () => {
+    const h = paidHarness([]);
+    await h.c.markJobPaidInFull('1');
+    assert.deepEqual(h.patches[0][1], { paid_amount: 10000 }); assert.match(h.toasts[0], /รับเงินครบ/);
+    h.c.openReceivablesModal(); assert.equal(h.el('receivablesTotalCount').textContent, '1 งาน');
+    h.c.openJobDetail(1); assert.doesNotMatch(h.el('detailBody').innerHTML, /รับเงินครบแล้ว/);
+    await h.type(''); assert.deepEqual(h.received(), [0, 0]);
+  });
+
+  await test('a received amount below the recorded income, below zero, or not saved is refused and said so', async () => {
+    const h = paidHarness([income()]);
+    for (const bad of ['5000', '-1']) await h.type(bad);
+    assert.equal(h.patches.length, 0); assert.equal(h.alerts.length, 2); assert.match(h.alerts[0], /6,000/);
+    await h.type('6000'); assert.equal(h.patches.length, 0); // same amount: nothing to save
+    const off = paidHarness([], { message: 'offline' });
+    await off.type('3000');
+    assert.deepEqual(off.received(), [0, 0]); assert.match(off.alerts[0], /ไม่สำเร็จ/); assert.deepEqual(off.toasts, []);
+  });
+
+  await test('editing a job sends the received amount only when it was changed', async () => {
+    const h = paidHarness([income()]);
+    h.c.openEditJob(1); assert.equal(String(h.el('jobPaid').value), '6000');
+    h.el('jobPaid').value = h.el('jobPaid').dataset.initial = '6000'; // a real input holds text
+    await h.c.handleSaveJob(event); assert.ok(!('paid_amount' in h.patches[0][1]));
+    h.c.openEditJob(1); h.el('jobPaid').value = '8000';
+    await h.c.handleSaveJob(event); assert.equal(h.patches[1][1].paid_amount, 8000);
+    h.c.openAddJobModal(); assert.equal(h.el('jobPaid').value, '');
+  });
+
   await test('300 jobs x 1,200 linked receipts: totals are right, no nested job search, no stale cache', () => {
     const h = harness();
     const jobs = Array.from({ length: 300 }, (_, i) => ({ id: i + 1, title: 'งาน ' + (i % 100), budget: 1000 }));
