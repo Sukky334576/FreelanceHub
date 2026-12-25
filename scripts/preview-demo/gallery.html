@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตัวอย่าง Sharpen Filmmaker (ข้อมูลจำลอง)</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 Inter, "Noto Sans Thai", system-ui, sans-serif; background: #ECEDEF; color: #1A1B1F; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #DCDDE1; }
+  h1 { flex: 1 1 100%; margin: 0; font-size: 15px; font-weight: 600; } h1 small { font-weight: 400; color: #5E5F66; }
+  label { display: grid; gap: 2px; font-size: 12px; color: #5E5F66; }
+  select, button { min-height: 44px; padding: 0 12px; border: 1px solid #C9CAD0; border-radius: 12px; background: #fff; color: #1A1B1F; font: inherit; }
+  button { cursor: pointer; } :focus-visible { outline: 3px solid #007AFF88; outline-offset: 2px; }
+  main { padding: 20px 16px; overflow: hidden; } #stage { margin: 0 auto; transform-origin: 0 0; }
+  iframe { display: block; border: 1px solid #C9CAD0; border-radius: 22px; background: #fff; }
+  #note { max-width: 720px; margin: 14px auto 0; color: #5E5F66; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ตัวอย่างหน้าจอใหม่ <small>· ข้อมูลทั้งหมดเป็นข้อมูลจำลอง ไม่เชื่อมต่อบัญชีจริง กดใช้งานได้ รีเฟรชแล้วกลับเป็นค่าเริ่มต้น</small></h1>
+  <label>ขนาดจอ<select id="size">
+    <option value="390x844">มือถือ 390 × 844</option><option value="320x568">มือถือเล็ก 320 × 568</option><option value="375x812">มือถือ 375 × 812</option><option value="430x932">มือถือใหญ่ 430 × 932</option>
+    <option value="768x1024">แท็บเล็ต 768 × 1024</option><option value="1024x768">แท็บเล็ตแนวนอน 1024 × 768</option><option value="1440x900">คอมพิวเตอร์ 1440 × 900</option><option value="1920x1080">คอมพิวเตอร์ 1920 × 1080</option></select></label>
+  <label>โทนสี<select id="theme"><option value="light">สว่าง</option><option value="dark">มืด</option></select></label>
+  <label>ข้อมูลจำลอง<select id="scenario"><option value="normal">ใช้งานปกติ</option><option value="many">รายการเยอะ งานหลายคิวในวันเดียว</option><option value="large">ยอดหลักสิบล้าน ชื่องานยาว</option><option value="negative">ยอดติดลบ</option><option value="empty">ยังไม่มีรายการ</option><option value="new">ผู้ใช้ใหม่</option></select></label>
+  <label>การเชื่อมต่อ<select id="net"><option value="">ปกติ</option><option value="&amp;slow=1">เน็ตช้า</option><option value="&amp;fail=1">บันทึกไม่สำเร็จ</option></select></label>
+  <button type="button" id="reload">เริ่มใหม่</button>
+</header>
+<main><div id="stage"><iframe id="app" title="ตัวอย่างแอป"></iframe></div><p id="note"></p></main>
+<script>
+  const $ = id => document.getElementById(id), frame = $('app');
+  function fit() {
+    const [w, h] = $('size').value.split('x').map(Number), k = Math.min(1, (innerWidth - 32) / w);
+    frame.width = w; frame.height = h; $('stage').style.cssText = `width:${w}px;height:${h * k}px;transform:scale(${k});margin-left:${Math.max(0, (innerWidth - 32 - w * k) / 2)}px`;
+    $('note').textContent = k < 1 ? `ย่อเหลือ ${Math.round(k * 100)}% ให้พอดีหน้าต่าง` : '';
+  }
+  function load() { try { localStorage.setItem('freelancehub_theme', $('theme').value); } catch (e) {} fit(); frame.src = `/app?scenario=${$('scenario').value}${$('net').value}&t=${Date.now()}`; }
+  ['theme', 'scenario', 'net'].forEach(id => $(id).addEventListener('change', load));
+  $('size').addEventListener('change', load); $('reload').addEventListener('click', load); addEventListener('resize', fit);
+  if (innerWidth >= 1200) $('size').value = '390x844';
+  load();
+</script>
+</body>
+</html>

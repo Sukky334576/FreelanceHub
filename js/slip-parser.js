@@ -155,10 +155,12 @@
     var rawDate = null;
 
     // 1. Time extraction (HH:mm or HH:mm:ss)
-    var timeMatch = text.match(/\b([01]?[0-9]|2[0-3])[:.]([0-5][0-9])(?::([0-5][0-9]))?\b(?:\s*น\.)?/);
+    // Money such as "ค่าธรรมเนียม 0.00 บาท" or "1,234.56" has the same shape and must not be read as a time.
+    // (no look-behind here: older iPhones refuse to load a script that contains one)
+    var timeMatch = text.match(/(?:^|[^\d.,:฿])([01]?[0-9]|2[0-3])(?::([0-5][0-9])(?::[0-5][0-9])?(?![\d:])|\.([0-5][0-9])(?=\s*น(?:\.|\s|$)))/);
     if (timeMatch) {
       var hh = ('0' + timeMatch[1]).slice(-2);
-      var mm = timeMatch[2];
+      var mm = timeMatch[2] || timeMatch[3];
       time = hh + ':' + mm;
     }
 
